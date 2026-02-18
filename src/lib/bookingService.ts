@@ -23,6 +23,13 @@ export type CreateBookingPayload = {
   driverDetails: BookingDriverDetails;
   pickupLocation: string;
   dropoffLocation: string;
+  pickupDropoffFees?: {
+    pickupLocation: string;
+    dropoffLocation: string;
+    pickUpFee: number;
+    dropOffFee: number;
+    total: number;
+  };
   extraServices?: {
     serviceId: string;
     quantity: number;
@@ -57,6 +64,13 @@ export type BookingSummary = {
 
 export type BookingDetails = BookingSummary & {
   driverDetails?: BookingDriverDetails;
+  pickupDropoffFees?: {
+    pickupLocation: string;
+    dropoffLocation: string;
+    pickUpFee: number;
+    dropOffFee: number;
+    total: number;
+  };
   promo?: {
     code: string;
     discountType: string;

@@ -177,8 +177,8 @@ export default function VehicleList({
               </label>
               <div className="px-1">
                 <div className="flex items-center justify-between text-[11px] text-slate-500 mb-2">
-                  <span>${priceRange[0]}</span>
-                  <span>${priceRange[1]}</span>
+                  <span>Rs {priceRange[0]}</span>
+                  <span>Rs {priceRange[1]}</span>
                 </div>
                 <RangeSlider
                   min={PRICE_MIN}
@@ -197,8 +197,8 @@ export default function VehicleList({
                   className="w-full [&>.range-slider__range]:bg-indigo-500"
                 />
                 <p className="mt-2 text-[11px] text-slate-500">
-                  Showing cars between ${priceRange[0]} and ${priceRange[1]} per
-                  day.
+                  Showing cars between Rs {priceRange[0]} and Rs {priceRange[1]}{" "}
+                  per day.
                 </p>
               </div>
             </div>
@@ -455,7 +455,7 @@ export default function VehicleList({
                     </div>
                     <div className="text-right">
                       <p className="text-2xl font-black text-indigo-600">
-                        ${car.pricePerDay}
+                        Rs {car.pricePerDay}
                       </p>
                       <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">
                         Total per day

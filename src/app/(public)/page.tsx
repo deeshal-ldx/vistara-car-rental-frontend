@@ -105,7 +105,7 @@ export default function Home() {
     params.set("pickupTime", pickupTime);
     params.set("returnTime", returnTime);
 
-    // 4. Age & Integration formatting (matching your original logic)
+    // 4. Age & Integration formatting
     params.set("driverAge", driverAge);
     params.set("location", pickupLocation); // Alias for pickupLocation
     params.set("startDate", `${startDateStr}T${pickupTime}:00`);

@@ -155,8 +155,24 @@ export default function BookingResultsContent() {
     rentalDays = Math.max(diff, 1);
   }
   const baseRental = selectedCar ? selectedCar.pricePerDay * rentalDays : 0;
-  const deliveryFee = selectedCar ? 0 : 0;
-  const dropoffFee = selectedCar ? 0 : 0;
+  const normalizedPickupLocation = pickupLocation.trim().toLowerCase();
+  const normalizedDropoffLocation = (dropoffLocation || pickupLocation)
+    .trim()
+    .toLowerCase();
+
+  const pickupLocationConfig = selectedCar?.pickupDropoffLocations?.find(
+    (loc: { name: string }) =>
+      loc.name.trim().toLowerCase() === normalizedPickupLocation,
+  );
+  const dropoffLocationConfig = selectedCar?.pickupDropoffLocations?.find(
+    (loc: { name: string }) =>
+      loc.name.trim().toLowerCase() === normalizedDropoffLocation,
+  );
+
+  const deliveryFee =
+    selectedCar && pickupLocationConfig ? pickupLocationConfig.pickUpFee : 0;
+  const dropoffFee =
+    selectedCar && dropoffLocationConfig ? dropoffLocationConfig.dropOffFee : 0;
   const extrasTotal = extras.reduce((sum, extra) => {
     const qty = selectedExtras[extra._id] || 0;
     if (qty === 0) return sum;
@@ -246,6 +262,7 @@ export default function BookingResultsContent() {
     const extrasPayload = Object.entries(selectedExtras)
       .filter(([, q]) => q > 0)
       .map(([serviceId, quantity]) => ({ serviceId, quantity }));
+    const effectiveDropoffLocation = dropoffLocation || pickupLocation || "";
     const payload: CreateBookingPayload = {
       carId: selectedCar._id,
       startDate: startDateParam,
@@ -253,7 +270,17 @@ export default function BookingResultsContent() {
       paymentMethod: paymentMode === "stripe" ? "stripe" : "cash",
       driverDetails,
       pickupLocation: pickupLocation || "",
-      dropoffLocation: dropoffLocation || pickupLocation || "",
+      dropoffLocation: effectiveDropoffLocation,
+      pickupDropoffFees:
+        deliveryFee > 0 || dropoffFee > 0
+          ? {
+              pickupLocation: pickupLocation || "",
+              dropoffLocation: effectiveDropoffLocation,
+              pickUpFee: deliveryFee,
+              dropOffFee: dropoffFee,
+              total: deliveryFee + dropoffFee,
+            }
+          : undefined,
       extraServices: extrasPayload,
       protectionPlanId: selectedProtectionPlan?._id,
       promoCode: appliedPromo?.code,

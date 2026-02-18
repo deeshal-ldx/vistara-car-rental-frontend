@@ -128,7 +128,7 @@ export default function AddOptions({
                   <div className="flex items-end justify-between border-t border-slate-100/60 pt-4">
                     <div className="text-left">
                       <p className="text-lg font-black text-slate-900">
-                        ${plan.price.toFixed(2)}
+                        Rs {plan.price.toFixed(2)}
                       </p>
                       <p className="text-[10px] font-bold uppercase tracking-tighter text-slate-400">
                         {plan.type === "per_day" ? "per day" : "fixed price"}
@@ -201,7 +201,7 @@ export default function AddOptions({
                       </p>
                       {extra.maxPrice && (
                         <p className="mt-2 inline-block rounded bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 border border-slate-100">
-                          Capped at ${extra.maxPrice.toFixed(2)}
+                          Capped at Rs {extra.maxPrice.toFixed(2)}
                         </p>
                       )}
                     </div>
@@ -209,7 +209,7 @@ export default function AddOptions({
                     <div className="flex flex-col items-end gap-3 sm:flex-row sm:items-center">
                       <div className="text-right">
                         <p className="text-lg font-black text-slate-900">
-                          ${extra.price.toFixed(2)}
+                          Rs {extra.price.toFixed(2)}
                         </p>
                         <p className="text-[10px] font-bold uppercase tracking-tighter text-slate-400">
                           {extra.type === "per_day" ? "per day" : "fixed price"}
@@ -323,15 +323,23 @@ export default function AddOptions({
             <div className="flex items-center justify-between">
               <span className="text-sm text-slate-600">Base Rental Rate</span>
               <span className="text-sm font-bold text-slate-900">
-                ${baseRental.toFixed(2)}
+                Rs {baseRental.toFixed(2)}
               </span>
             </div>
 
-            {(deliveryFee > 0 || dropoffFee > 0) && (
+            {deliveryFee > 0 && (
               <div className="flex items-center justify-between">
-                <span className="text-sm text-slate-600">Service Fees</span>
+                <span className="text-sm text-slate-600">Pick-up Fee</span>
                 <span className="text-sm font-bold text-slate-900">
-                  ${(deliveryFee + dropoffFee).toFixed(2)}
+                  Rs {deliveryFee.toFixed(2)}
+                </span>
+              </div>
+            )}
+            {dropoffFee > 0 && (
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-slate-600">Drop-off Fee</span>
+                <span className="text-sm font-bold text-slate-900">
+                  Rs {dropoffFee.toFixed(2)}
                 </span>
               </div>
             )}
@@ -339,7 +347,7 @@ export default function AddOptions({
             <div className="flex items-center justify-between">
               <span className="text-sm text-slate-600">Selected Extras</span>
               <span className="text-sm font-bold text-indigo-600">
-                +${extrasTotal.toFixed(2)}
+                +Rs {extrasTotal.toFixed(2)}
               </span>
             </div>
 
@@ -351,7 +359,7 @@ export default function AddOptions({
                   </span>
                 </div>
                 <span className="text-sm font-bold text-indigo-600">
-                  +${protectionTotal.toFixed(2)}
+                  +Rs {protectionTotal.toFixed(2)}
                 </span>
               </div>
             )}
@@ -363,7 +371,7 @@ export default function AddOptions({
                 </span>
                 <div className="text-right">
                   <span className="text-2xl font-black text-slate-900">
-                    ${totalAmount.toFixed(2)}
+                    Rs {totalAmount.toFixed(2)}
                   </span>
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">
                     Included VAT

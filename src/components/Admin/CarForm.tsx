@@ -5,7 +5,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { SaveCarPayload, CarSpecs, Car } from "@/lib/carService";
-import { X, Plus, Trash2, ShieldCheck, MapPin, Info, Car as CarIcon, Gauge, Camera } from "lucide-react";
+import {
+  X,
+  Plus,
+  Trash2,
+  ShieldCheck,
+  MapPin,
+  Info,
+  Car as CarIcon,
+  Gauge,
+  Camera,
+} from "lucide-react";
 
 interface CarFormProps {
   initialData?: Car;
@@ -13,7 +23,11 @@ interface CarFormProps {
   loading?: boolean;
 }
 
-export default function CarForm({ initialData, onSubmit, loading }: CarFormProps) {
+export default function CarForm({
+  initialData,
+  onSubmit,
+  loading,
+}: CarFormProps) {
   const [formData, setFormData] = useState<SaveCarPayload>({
     make: initialData?.make || "",
     carModel: initialData?.carModel || "",
@@ -22,7 +36,8 @@ export default function CarForm({ initialData, onSubmit, loading }: CarFormProps
     pricePerDay: initialData?.pricePerDay || 0,
     currency: "MUR",
     location: initialData?.location || "",
-    isAvailable: initialData?.isAvailable !== undefined ? initialData.isAvailable : true,
+    isAvailable:
+      initialData?.isAvailable !== undefined ? initialData.isAvailable : true,
     images: initialData?.images || [],
     featuredImage: initialData?.featuredImage || "",
     description: initialData?.description || "",
@@ -40,13 +55,21 @@ export default function CarForm({ initialData, onSubmit, loading }: CarFormProps
 
   const [newFeature, setNewFeature] = useState("");
   const [newImage, setNewImage] = useState("");
-  const [newLocation, setNewLocation] = useState({ name: "", pickUpFee: 0, dropOffFee: 0 });
+  const [newLocation, setNewLocation] = useState({
+    name: "",
+    pickUpFee: 0,
+    dropOffFee: 0,
+  });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >,
+  ) => {
     const { name, value, type } = e.target;
     if (name.startsWith("specs.")) {
       const specKey = name.split(".")[1];
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
         specs: {
           ...prev.specs,
@@ -54,7 +77,7 @@ export default function CarForm({ initialData, onSubmit, loading }: CarFormProps
         },
       }));
     } else {
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
         [name]: type === "number" ? Number(value) : value,
       }));
@@ -64,25 +87,25 @@ export default function CarForm({ initialData, onSubmit, loading }: CarFormProps
   const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, checked } = e.target;
     if (name.startsWith("specs.")) {
-        const specKey = name.split(".")[1];
-        setFormData(prev => ({
-          ...prev,
-          specs: {
-            ...prev.specs,
-            [specKey]: checked,
-          },
-        }));
-      } else {
-        setFormData(prev => ({
-          ...prev,
-          [name]: checked,
-        }));
-      }
+      const specKey = name.split(".")[1];
+      setFormData((prev) => ({
+        ...prev,
+        specs: {
+          ...prev.specs,
+          [specKey]: checked,
+        },
+      }));
+    } else {
+      setFormData((prev) => ({
+        ...prev,
+        [name]: checked,
+      }));
+    }
   };
 
   const addFeature = () => {
     if (newFeature.trim()) {
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
         features: [...(prev.features || []), newFeature.trim()],
       }));
@@ -91,7 +114,7 @@ export default function CarForm({ initialData, onSubmit, loading }: CarFormProps
   };
 
   const removeFeature = (idx: number) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       features: (prev.features || []).filter((_, i) => i !== idx),
     }));
@@ -99,7 +122,7 @@ export default function CarForm({ initialData, onSubmit, loading }: CarFormProps
 
   const addImage = () => {
     if (newImage.trim()) {
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
         images: [...(prev.images || []), newImage.trim()],
       }));
@@ -108,7 +131,7 @@ export default function CarForm({ initialData, onSubmit, loading }: CarFormProps
   };
 
   const removeImage = (idx: number) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       images: (prev.images || []).filter((_, i) => i !== idx),
     }));
@@ -116,18 +139,35 @@ export default function CarForm({ initialData, onSubmit, loading }: CarFormProps
 
   const addLocation = () => {
     if (newLocation.name.trim()) {
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
-        pickupDropoffLocations: [...(prev.pickupDropoffLocations || []), newLocation],
+        pickupDropoffLocations: [
+          ...(prev.pickupDropoffLocations || []),
+          newLocation,
+        ],
       }));
       setNewLocation({ name: "", pickUpFee: 0, dropOffFee: 0 });
     }
   };
 
   const removeLocation = (idx: number) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      pickupDropoffLocations: (prev.pickupDropoffLocations || []).filter((_, i) => i !== idx),
+      pickupDropoffLocations: (prev.pickupDropoffLocations || []).filter(
+        (_, i) => i !== idx,
+      ),
+    }));
+  };
+
+  const updateLocation = (
+    idx: number,
+    updates: Partial<{ name: string; pickUpFee: number; dropOffFee: number }>,
+  ) => {
+    setFormData((prev) => ({
+      ...prev,
+      pickupDropoffLocations: (prev.pickupDropoffLocations || []).map(
+        (loc, i) => (i === idx ? { ...loc, ...updates } : loc),
+      ),
     }));
   };
 
@@ -142,197 +182,438 @@ export default function CarForm({ initialData, onSubmit, loading }: CarFormProps
         {/* Basic Info */}
         <div className="space-y-6">
           <Card className="border-none shadow-sm overflow-hidden">
-             <div className="bg-slate-900 px-6 py-4 flex items-center gap-2">
-                <Info className="w-4 h-4 text-indigo-400" />
-                <span className="text-[10px] font-black text-white uppercase tracking-widest">Basic Information</span>
-             </div>
-             <CardContent className="p-6 space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                   <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">Make</label>
-                      <Input name="make" value={formData.make} onChange={handleChange} placeholder="e.g. Toyota" required className="rounded-xl border-slate-100 bg-slate-50 focus:bg-white h-11" />
-                   </div>
-                   <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">Model</label>
-                      <Input name="carModel" value={formData.carModel} onChange={handleChange} placeholder="e.g. Corolla" required className="rounded-xl border-slate-100 bg-slate-50 focus:bg-white h-11" />
-                   </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                   <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">Year</label>
-                      <Input type="number" name="year" value={formData.year} onChange={handleChange} placeholder="2024" required className="rounded-xl border-slate-100 bg-slate-50 focus:bg-white h-11" />
-                   </div>
-                   <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">Body Type</label>
-                      <Input name="type" value={formData.type} onChange={handleChange} placeholder="e.g. SUV, Sedan" required className="rounded-xl border-slate-100 bg-slate-50 focus:bg-white h-11" />
-                   </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                   <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">Price Per Day (Rs)</label>
-                      <Input type="number" name="pricePerDay" value={formData.pricePerDay} onChange={handleChange} placeholder="1500" required className="rounded-xl border-slate-100 bg-slate-50 focus:bg-white h-11" />
-                   </div>
-                   <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">Main Location</label>
-                      <Input name="location" value={formData.location} onChange={handleChange} placeholder="e.g. Ebène" required className="rounded-xl border-slate-100 bg-slate-50 focus:bg-white h-11" />
-                   </div>
-                </div>
-
+            <div className="bg-slate-900 px-6 py-4 flex items-center gap-2">
+              <Info className="w-4 h-4 text-indigo-400" />
+              <span className="text-[10px] font-black text-white uppercase tracking-widest">
+                Basic Information
+              </span>
+            </div>
+            <CardContent className="p-6 space-y-4">
+              <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                   <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">Description</label>
-                   <textarea 
-                     name="description" 
-                     value={formData.description} 
-                     onChange={handleChange} 
-                     className="w-full rounded-xl border-slate-100 bg-slate-50 focus:bg-white p-3 text-sm min-h-[100px] outline-none transition-all"
-                     placeholder="Tell customers about this car..."
-                   />
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">
+                    Make
+                  </label>
+                  <Input
+                    name="make"
+                    value={formData.make}
+                    onChange={handleChange}
+                    placeholder="e.g. Toyota"
+                    required
+                    className="rounded-xl border-slate-100 bg-slate-50 focus:bg-white h-11"
+                  />
                 </div>
-             </CardContent>
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">
+                    Model
+                  </label>
+                  <Input
+                    name="carModel"
+                    value={formData.carModel}
+                    onChange={handleChange}
+                    placeholder="e.g. Corolla"
+                    required
+                    className="rounded-xl border-slate-100 bg-slate-50 focus:bg-white h-11"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">
+                    Year
+                  </label>
+                  <Input
+                    type="number"
+                    name="year"
+                    value={formData.year}
+                    onChange={handleChange}
+                    placeholder="2024"
+                    required
+                    className="rounded-xl border-slate-100 bg-slate-50 focus:bg-white h-11"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">
+                    Body Type
+                  </label>
+                  <Input
+                    name="type"
+                    value={formData.type}
+                    onChange={handleChange}
+                    placeholder="e.g. SUV, Sedan"
+                    required
+                    className="rounded-xl border-slate-100 bg-slate-50 focus:bg-white h-11"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">
+                    Price Per Day (Rs)
+                  </label>
+                  <Input
+                    type="number"
+                    name="pricePerDay"
+                    value={formData.pricePerDay}
+                    onChange={handleChange}
+                    placeholder="1500"
+                    required
+                    className="rounded-xl border-slate-100 bg-slate-50 focus:bg-white h-11"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">
+                    Main Location
+                  </label>
+                  <Input
+                    name="location"
+                    value={formData.location}
+                    onChange={handleChange}
+                    placeholder="e.g. Ebène"
+                    required
+                    className="rounded-xl border-slate-100 bg-slate-50 focus:bg-white h-11"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">
+                  Description
+                </label>
+                <textarea
+                  name="description"
+                  value={formData.description}
+                  onChange={handleChange}
+                  className="w-full rounded-xl border-slate-100 bg-slate-50 focus:bg-white p-3 text-sm min-h-[100px] outline-none transition-all"
+                  placeholder="Tell customers about this car..."
+                />
+              </div>
+            </CardContent>
           </Card>
 
           {/* Specs */}
           <Card className="border-none shadow-sm overflow-hidden">
-             <div className="bg-slate-900 px-6 py-4 flex items-center gap-2">
-                <Gauge className="w-4 h-4 text-indigo-400" />
-                <span className="text-[10px] font-black text-white uppercase tracking-widest">Specifications</span>
-             </div>
-             <CardContent className="p-6 grid grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                   <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">Seats</label>
-                   <Input type="number" name="specs.seats" value={formData.specs.seats} onChange={handleChange} className="rounded-xl border-slate-100 bg-slate-50 h-11" />
-                </div>
-                <div className="space-y-1.5">
-                   <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">Transmission</label>
-                   <select name="specs.transmission" value={formData.specs.transmission} onChange={handleChange} className="w-full flex h-11 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-sm outline-none transition-all focus:bg-white">
-                      <option value="Automatic">Automatic</option>
-                      <option value="Manual">Manual</option>
-                   </select>
-                </div>
-                <div className="space-y-1.5">
-                   <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">Fuel Type</label>
-                   <select name="specs.fuelType" value={formData.specs.fuelType} onChange={handleChange} className="w-full flex h-11 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-sm outline-none transition-all focus:bg-white">
-                      <option value="Gasoline">Gasoline</option>
-                      <option value="Diesel">Diesel</option>
-                      <option value="Electric">Electric</option>
-                      <option value="Hybrid">Hybrid</option>
-                   </select>
-                </div>
-                <div className="space-y-1.5">
-                   <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">Mileage</label>
-                   <select name="specs.mileage" value={formData.specs.mileage} onChange={handleChange} className="w-full flex h-11 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-sm outline-none transition-all focus:bg-white">
-                      <option value="Unlimited">Unlimited</option>
-                      <option value="Limited">Limited</option>
-                   </select>
-                </div>
-                <div className="flex items-center gap-2 pt-4">
-                   <input type="checkbox" name="specs.airConditioning" checked={formData.specs.airConditioning} onChange={handleCheckboxChange} className="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                   <label className="text-[10px] font-black text-slate-500 uppercase">Air Conditioning</label>
-                </div>
-             </CardContent>
+            <div className="bg-slate-900 px-6 py-4 flex items-center gap-2">
+              <Gauge className="w-4 h-4 text-indigo-400" />
+              <span className="text-[10px] font-black text-white uppercase tracking-widest">
+                Specifications
+              </span>
+            </div>
+            <CardContent className="p-6 grid grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">
+                  Seats
+                </label>
+                <Input
+                  type="number"
+                  name="specs.seats"
+                  value={formData.specs.seats}
+                  onChange={handleChange}
+                  className="rounded-xl border-slate-100 bg-slate-50 h-11"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">
+                  Transmission
+                </label>
+                <select
+                  name="specs.transmission"
+                  value={formData.specs.transmission}
+                  onChange={handleChange}
+                  className="w-full flex h-11 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-sm outline-none transition-all focus:bg-white"
+                >
+                  <option value="Automatic">Automatic</option>
+                  <option value="Manual">Manual</option>
+                </select>
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">
+                  Fuel Type
+                </label>
+                <select
+                  name="specs.fuelType"
+                  value={formData.specs.fuelType}
+                  onChange={handleChange}
+                  className="w-full flex h-11 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-sm outline-none transition-all focus:bg-white"
+                >
+                  <option value="Gasoline">Gasoline</option>
+                  <option value="Diesel">Diesel</option>
+                  <option value="Electric">Electric</option>
+                  <option value="Hybrid">Hybrid</option>
+                </select>
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">
+                  Mileage
+                </label>
+                <select
+                  name="specs.mileage"
+                  value={formData.specs.mileage}
+                  onChange={handleChange}
+                  className="w-full flex h-11 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-sm outline-none transition-all focus:bg-white"
+                >
+                  <option value="Unlimited">Unlimited</option>
+                  <option value="Limited">Limited</option>
+                </select>
+              </div>
+              <div className="flex items-center gap-2 pt-4">
+                <input
+                  type="checkbox"
+                  name="specs.airConditioning"
+                  checked={formData.specs.airConditioning}
+                  onChange={handleCheckboxChange}
+                  className="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                />
+                <label className="text-[10px] font-black text-slate-500 uppercase">
+                  Air Conditioning
+                </label>
+              </div>
+            </CardContent>
           </Card>
         </div>
 
         {/* Media & Features */}
         <div className="space-y-6">
           <Card className="border-none shadow-sm overflow-hidden">
-             <div className="bg-slate-900 px-6 py-4 flex items-center gap-2">
-                <Camera className="w-4 h-4 text-indigo-400" />
-                <span className="text-[10px] font-black text-white uppercase tracking-widest">Images</span>
-             </div>
-             <CardContent className="p-6 space-y-4">
-                <div className="space-y-1.5">
-                   <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">Featured Image URL</label>
-                   <Input name="featuredImage" value={formData.featuredImage} onChange={handleChange} placeholder="https://..." required className="rounded-xl border-slate-100 bg-slate-50 h-11" />
-                </div>
-                
-                <div className="space-y-1.5">
-                   <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">Other Images</label>
-                   <div className="flex gap-2">
-                      <Input value={newImage} onChange={(e) => setNewImage(e.target.value)} placeholder="Paste image URL..." className="rounded-xl border-slate-100 bg-slate-50 h-11" />
-                      <Button type="button" onClick={addImage} className="rounded-xl h-11 w-11 p-0 overflow-hidden"><Plus className="w-5 h-5" /></Button>
-                   </div>
-                   <div className="grid grid-cols-4 gap-2 mt-4">
-                      {formData.images.map((img, idx) => (
-                        <div key={idx} className="relative aspect-square rounded-xl overflow-hidden group border border-slate-100">
-                           <img src={img} alt="car" className="w-full h-full object-cover" />
-                           <button onClick={() => removeImage(idx)} type="button" className="absolute inset-0 bg-red-500/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                              <X className="text-white w-4 h-4" />
-                           </button>
-                        </div>
-                      ))}
-                   </div>
-                </div>
-             </CardContent>
-          </Card>
+            <div className="bg-slate-900 px-6 py-4 flex items-center gap-2">
+              <Camera className="w-4 h-4 text-indigo-400" />
+              <span className="text-[10px] font-black text-white uppercase tracking-widest">
+                Images
+              </span>
+            </div>
+            <CardContent className="p-6 space-y-4">
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">
+                  Featured Image URL
+                </label>
+                <Input
+                  name="featuredImage"
+                  value={formData.featuredImage}
+                  onChange={handleChange}
+                  placeholder="https://..."
+                  required
+                  className="rounded-xl border-slate-100 bg-slate-50 h-11"
+                />
+              </div>
 
-          <Card className="border-none shadow-sm overflow-hidden">
-             <div className="bg-slate-900 px-6 py-4 flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-indigo-400" />
-                <span className="text-[10px] font-black text-white uppercase tracking-widest">Features</span>
-             </div>
-             <CardContent className="p-6 space-y-4">
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">
+                  Other Images
+                </label>
                 <div className="flex gap-2">
-                   <Input value={newFeature} onChange={(e) => setNewFeature(e.target.value)} placeholder="e.g. Bluetooth, Backup Camera" className="rounded-xl border-slate-100 bg-slate-50 h-11" />
-                   <Button type="button" onClick={addFeature} className="rounded-xl h-11 w-11 p-0"><Plus className="w-5 h-5" /></Button>
+                  <Input
+                    value={newImage}
+                    onChange={(e) => setNewImage(e.target.value)}
+                    placeholder="Paste image URL..."
+                    className="rounded-xl border-slate-100 bg-slate-50 h-11"
+                  />
+                  <Button
+                    type="button"
+                    onClick={addImage}
+                    className="rounded-xl h-11 w-11 p-0 overflow-hidden"
+                  >
+                    <Plus className="w-5 h-5" />
+                  </Button>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                   {formData.features?.map((f, idx) => (
-                     <div key={idx} className="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-100 group">
-                        <span className="text-xs font-bold text-slate-700">{f}</span>
-                        <button type="button" onClick={() => removeFeature(idx)} className="text-slate-300 hover:text-red-500 transition-colors">
-                           <X className="w-3 h-3" />
-                        </button>
-                     </div>
-                   ))}
+                <div className="grid grid-cols-4 gap-2 mt-4">
+                  {formData.images.map((img, idx) => (
+                    <div
+                      key={idx}
+                      className="relative aspect-square rounded-xl overflow-hidden group border border-slate-100"
+                    >
+                      <img
+                        src={img}
+                        alt="car"
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        onClick={() => removeImage(idx)}
+                        type="button"
+                        className="absolute inset-0 bg-red-500/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <X className="text-white w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
                 </div>
-             </CardContent>
+              </div>
+            </CardContent>
           </Card>
 
           <Card className="border-none shadow-sm overflow-hidden">
-             <div className="bg-slate-900 px-6 py-4 flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-indigo-400" />
-                <span className="text-[10px] font-black text-white uppercase tracking-widest">Pickup/Dropoff Points</span>
-             </div>
-             <CardContent className="p-6 space-y-4">
-                <div className="grid grid-cols-1 gap-2">
-                   <Input value={newLocation.name} onChange={(e) => setNewLocation(prev => ({...prev, name: e.target.value}))} placeholder="Location name..." className="rounded-xl border-slate-100 bg-slate-50 h-11" />
-                   <div className="grid grid-cols-2 gap-2">
-                      <Input type="number" value={newLocation.pickUpFee} onChange={(e) => setNewLocation(prev => ({...prev, pickUpFee: Number(e.target.value)}))} placeholder="Pickup Fee" className="rounded-xl border-slate-100 bg-slate-50 h-11" />
-                      <Input type="number" value={newLocation.dropOffFee} onChange={(e) => setNewLocation(prev => ({...prev, dropOffFee: Number(e.target.value)}))} placeholder="Dropoff Fee" className="rounded-xl border-slate-100 bg-slate-50 h-11" />
-                   </div>
-                   <Button type="button" onClick={addLocation} className="rounded-xl h-10 w-full border font-bold text-xs uppercase" variant="outline">
-                      <Plus className="w-4 h-4 mr-2" /> Add Location Point
-                   </Button>
-                </div>
+            <div className="bg-slate-900 px-6 py-4 flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-indigo-400" />
+              <span className="text-[10px] font-black text-white uppercase tracking-widest">
+                Features
+              </span>
+            </div>
+            <CardContent className="p-6 space-y-4">
+              <div className="flex gap-2">
+                <Input
+                  value={newFeature}
+                  onChange={(e) => setNewFeature(e.target.value)}
+                  placeholder="e.g. Bluetooth, Backup Camera"
+                  className="rounded-xl border-slate-100 bg-slate-50 h-11"
+                />
+                <Button
+                  type="button"
+                  onClick={addFeature}
+                  className="rounded-xl h-11 w-11 p-0"
+                >
+                  <Plus className="w-5 h-5" />
+                </Button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {formData.features?.map((f, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-100 group"
+                  >
+                    <span className="text-xs font-bold text-slate-700">
+                      {f}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => removeFeature(idx)}
+                      className="text-slate-300 hover:text-red-500 transition-colors"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
 
-                <div className="space-y-2">
-                   {formData.pickupDropoffLocations?.map((loc, idx) => (
-                     <div key={idx} className="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-100">
-                        <div>
-                           <div className="text-xs font-bold text-slate-900">{loc.name}</div>
-                           <div className="text-[10px] font-bold text-slate-400">P/U: Rs {loc.pickUpFee} • D/O: Rs {loc.dropOffFee}</div>
-                        </div>
-                        <button type="button" onClick={() => removeLocation(idx)} className="text-slate-300 hover:text-red-500 transition-colors">
-                           <Trash2 className="w-4 h-4" />
-                        </button>
-                     </div>
-                   ))}
+          <Card className="border-none shadow-sm overflow-hidden">
+            <div className="bg-slate-900 px-6 py-4 flex items-center gap-2">
+              <MapPin className="w-4 h-4 text-indigo-400" />
+              <span className="text-[10px] font-black text-white uppercase tracking-widest">
+                Pickup/Dropoff Points
+              </span>
+            </div>
+            <CardContent className="p-6 space-y-4">
+              <div className="grid grid-cols-1 gap-2">
+                <Input
+                  value={newLocation.name}
+                  onChange={(e) =>
+                    setNewLocation((prev) => ({
+                      ...prev,
+                      name: e.target.value,
+                    }))
+                  }
+                  placeholder="Location name..."
+                  className="rounded-xl border-slate-100 bg-slate-50 h-11"
+                />
+                <div className="grid grid-cols-2 gap-2">
+                  <Input
+                    type="number"
+                    value={newLocation.pickUpFee}
+                    onChange={(e) =>
+                      setNewLocation((prev) => ({
+                        ...prev,
+                        pickUpFee: Number(e.target.value),
+                      }))
+                    }
+                    placeholder="Pickup Fee"
+                    className="rounded-xl border-slate-100 bg-slate-50 h-11"
+                  />
+                  <Input
+                    type="number"
+                    value={newLocation.dropOffFee}
+                    onChange={(e) =>
+                      setNewLocation((prev) => ({
+                        ...prev,
+                        dropOffFee: Number(e.target.value),
+                      }))
+                    }
+                    placeholder="Dropoff Fee"
+                    className="rounded-xl border-slate-100 bg-slate-50 h-11"
+                  />
                 </div>
-             </CardContent>
+                <Button
+                  type="button"
+                  onClick={addLocation}
+                  className="rounded-xl h-10 w-full border font-bold text-xs uppercase"
+                  variant="outline"
+                >
+                  <Plus className="w-4 h-4 mr-2" /> Add Location Point
+                </Button>
+              </div>
+
+              <div className="space-y-2">
+                {formData.pickupDropoffLocations?.map((loc, idx) => (
+                  <div
+                    key={idx}
+                    className="flex flex-col gap-2 rounded-xl border border-slate-100 bg-slate-50 p-3"
+                  >
+                    <div className="flex gap-2">
+                      <Input
+                        value={loc.name}
+                        onChange={(e) =>
+                          updateLocation(idx, { name: e.target.value })
+                        }
+                        placeholder="Location name"
+                        className="h-9 rounded-lg border-slate-100 bg-white text-xs font-semibold"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeLocation(idx)}
+                        className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-slate-300 hover:text-red-500 hover:bg-red-50 transition-colors"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <Input
+                        type="number"
+                        value={loc.pickUpFee}
+                        onChange={(e) =>
+                          updateLocation(idx, {
+                            pickUpFee: Number(e.target.value || 0),
+                          })
+                        }
+                        placeholder="Pickup Fee"
+                        className="h-9 rounded-lg border-slate-100 bg-white text-xs"
+                      />
+                      <Input
+                        type="number"
+                        value={loc.dropOffFee}
+                        onChange={(e) =>
+                          updateLocation(idx, {
+                            dropOffFee: Number(e.target.value || 0),
+                          })
+                        }
+                        placeholder="Dropoff Fee"
+                        className="h-9 rounded-lg border-slate-100 bg-white text-xs"
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
           </Card>
         </div>
       </div>
 
       <div className="flex justify-end gap-4 pt-8 border-t border-slate-100">
-         <Button type="button" variant="outline" className="rounded-2xl h-12 px-8 font-black text-xs tracking-widest uppercase" onClick={() => window.history.back()}>
-            Cancel
-         </Button>
-         <Button type="submit" disabled={loading} className="rounded-2xl h-12 px-12 font-black text-xs tracking-widest uppercase shadow-lg shadow-indigo-100">
-            {loading ? "Saving..." : initialData ? "Update Car" : "Create Car"}
-         </Button>
+        <Button
+          type="button"
+          variant="outline"
+          className="rounded-2xl h-12 px-8 font-black text-xs tracking-widest uppercase"
+          onClick={() => window.history.back()}
+        >
+          Cancel
+        </Button>
+        <Button
+          type="submit"
+          disabled={loading}
+          className="rounded-2xl h-12 px-12 font-black text-xs tracking-widest uppercase shadow-lg shadow-indigo-100"
+        >
+          {loading ? "Saving..." : initialData ? "Update Car" : "Create Car"}
+        </Button>
       </div>
     </form>
   );

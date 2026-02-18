@@ -548,14 +548,22 @@ export default function DriverDetails({
                   <div className="flex justify-between text-xs text-slate-500">
                     <span>Base Rental</span>
                     <span className="font-bold text-slate-900">
-                      ${baseRental.toFixed(2)}
+                      Rs {baseRental.toFixed(2)}
                     </span>
                   </div>
-                  {(deliveryFee > 0 || dropoffFee > 0) && (
+                  {deliveryFee > 0 && (
                     <div className="flex justify-between text-xs text-slate-500">
-                      <span>Service Fees</span>
+                      <span>Pick-up Fee</span>
                       <span className="font-bold text-slate-900">
-                        ${(deliveryFee + dropoffFee).toFixed(2)}
+                        Rs {deliveryFee.toFixed(2)}
+                      </span>
+                    </div>
+                  )}
+                  {dropoffFee > 0 && (
+                    <div className="flex justify-between text-xs text-slate-500">
+                      <span>Drop-off Fee</span>
+                      <span className="font-bold text-slate-900">
+                        Rs {dropoffFee.toFixed(2)}
                       </span>
                     </div>
                   )}
@@ -563,7 +571,7 @@ export default function DriverDetails({
                     <div className="flex justify-between text-xs text-slate-500">
                       <span>Extras</span>
                       <span className="font-bold text-slate-900">
-                        +${extrasTotal.toFixed(2)}
+                        +Rs {extrasTotal.toFixed(2)}
                       </span>
                     </div>
                   )}
@@ -571,7 +579,7 @@ export default function DriverDetails({
                     <div className="flex justify-between text-xs text-slate-500">
                       <span>Insurance</span>
                       <span className="font-bold text-slate-900">
-                        +${protectionTotal.toFixed(2)}
+                        +Rs {protectionTotal.toFixed(2)}
                       </span>
                     </div>
                   )}
@@ -585,7 +593,7 @@ export default function DriverDetails({
                         </span>
                       </div>
                       <span className="text-xs font-black text-indigo-600">
-                        -${discountAmount.toFixed(2)}
+                        -Rs {discountAmount.toFixed(2)}
                       </span>
                     </div>
                   )}
@@ -596,7 +604,7 @@ export default function DriverDetails({
                     </span>
                     <div className="text-right">
                       <span className="text-xl font-black text-slate-900">
-                        ${totalAmount.toFixed(2)}
+                        Rs {totalAmount.toFixed(2)}
                       </span>
                       <p className="text-[10px] font-bold text-slate-400 uppercase">
                         incl. tax

@@ -21,7 +21,9 @@ import { loadStripe } from "@stripe/stripe-js";
 import { Elements } from "@stripe/react-stripe-js";
 import StripePaymentForm from "./StripePaymentForm";
 
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || "pk_test_placeholder");
+const stripePromise = loadStripe(
+  process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || "pk_test_placeholder",
+);
 
 type BookingConfirmationProps = {
   booking: BookingDetails;
@@ -77,18 +79,30 @@ export default function BookingConfirmation({
     <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
       <div className="space-y-6">
         {/* Success Message */}
-        <div className={`rounded-3xl p-8 text-center md:text-left transition-all duration-500 ${isPaid ? "bg-indigo-600 text-white shadow-xl shadow-indigo-100" : "bg-emerald-50 border border-emerald-100"}`}>
+        <div
+          className={`rounded-3xl p-8 text-center md:text-left transition-all duration-500 ${isPaid ? "bg-indigo-600 text-white shadow-xl shadow-indigo-100" : "bg-emerald-50 border border-emerald-100"}`}
+        >
           <div className="flex flex-col md:flex-row items-center gap-6">
-            <div className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full shadow-xl transition-all duration-500 ${isPaid ? "bg-white text-indigo-600" : "bg-emerald-500 text-white shadow-emerald-200"}`}>
-              {isPaid ? <PartyPopper className="h-8 w-8" /> : <CheckCircle2 className="h-8 w-8" />}
+            <div
+              className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full shadow-xl transition-all duration-500 ${isPaid ? "bg-white text-indigo-600" : "bg-emerald-500 text-white shadow-emerald-200"}`}
+            >
+              {isPaid ? (
+                <PartyPopper className="h-8 w-8" />
+              ) : (
+                <CheckCircle2 className="h-8 w-8" />
+              )}
             </div>
             <div>
               <h2 className="text-2xl font-black">
-                {isPaid ? "Payment Confirmed!" : "Booking Successfully Created!"}
+                {isPaid
+                  ? "Payment Confirmed!"
+                  : "Booking Successfully Created!"}
               </h2>
-              <p className={`mt-1 font-medium ${isPaid ? "text-indigo-100" : "text-slate-600"}`}>
-                {isPaid 
-                  ? "Thank you! Your car is now fully reserved. We've sent the details to your email." 
+              <p
+                className={`mt-1 font-medium ${isPaid ? "text-indigo-100" : "text-slate-600"}`}
+              >
+                {isPaid
+                  ? "Thank you! Your car is now fully reserved. We've sent the details to your email."
                   : "Your reservation is held. Please complete the final step below."}
               </p>
             </div>
@@ -101,7 +115,9 @@ export default function BookingConfirmation({
             <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
               <Receipt className="w-4 h-4" /> Reservation Details
             </h3>
-            <span className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-tight transition-colors duration-500 ${isPaid ? "bg-emerald-100 text-emerald-700" : "bg-indigo-100 text-indigo-700"}`}>
+            <span
+              className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-tight transition-colors duration-500 ${isPaid ? "bg-emerald-100 text-emerald-700" : "bg-indigo-100 text-indigo-700"}`}
+            >
               {isPaid ? "confirmed" : booking.status}
             </span>
           </div>
@@ -135,7 +151,9 @@ export default function BookingConfirmation({
                 <p className="text-[10px] font-bold text-slate-400 uppercase">
                   Payment Status
                 </p>
-                <p className={`text-xs font-bold mt-1 capitalize transition-colors duration-500 ${isPaid ? "text-emerald-600" : "text-slate-900"}`}>
+                <p
+                  className={`text-xs font-bold mt-1 capitalize transition-colors duration-500 ${isPaid ? "text-emerald-600" : "text-slate-900"}`}
+                >
                   {isPaid ? "paid" : booking.paymentStatus}
                 </p>
               </div>
@@ -169,23 +187,23 @@ export default function BookingConfirmation({
             </div>
 
             {paymentIntent?.clientSecret ? (
-              <Elements 
-                stripe={stripePromise} 
-                options={{ 
-                    clientSecret: paymentIntent.clientSecret,
-                    appearance: {
-                        theme: 'stripe',
-                        variables: {
-                            colorPrimary: '#4f46e5',
-                            borderRadius: '12px',
-                        }
-                    } 
+              <Elements
+                stripe={stripePromise}
+                options={{
+                  clientSecret: paymentIntent.clientSecret,
+                  appearance: {
+                    theme: "stripe",
+                    variables: {
+                      colorPrimary: "#4f46e5",
+                      borderRadius: "12px",
+                    },
+                  },
                 }}
               >
-                <StripePaymentForm 
-                    onSuccess={handlePaymentSuccess} 
-                    totalAmount={totalAmount} 
-                    bookingId={booking._id}
+                <StripePaymentForm
+                  onSuccess={handlePaymentSuccess}
+                  totalAmount={totalAmount}
+                  bookingId={booking._id}
                 />
               </Elements>
             ) : (
@@ -280,6 +298,22 @@ export default function BookingConfirmation({
                 ${baseRental.toFixed(2)}
               </span>
             </div>
+            {deliveryFee > 0 && (
+              <div className="flex justify-between text-xs text-slate-500">
+                <span>Pick-up Fee</span>
+                <span className="font-bold text-slate-900">
+                  ${deliveryFee.toFixed(2)}
+                </span>
+              </div>
+            )}
+            {dropoffFee > 0 && (
+              <div className="flex justify-between text-xs text-slate-500">
+                <span>Drop-off Fee</span>
+                <span className="font-bold text-slate-900">
+                  ${dropoffFee.toFixed(2)}
+                </span>
+              </div>
+            )}
             {extrasTotal > 0 && (
               <div className="flex justify-between text-xs text-slate-500">
                 <span>Extra Add-ons</span>
@@ -298,8 +332,12 @@ export default function BookingConfirmation({
             )}
             {discountAmount > 0 && (
               <div className="flex justify-between items-center rounded-lg bg-indigo-50 px-3 py-2 border border-indigo-100">
-                <span className="text-[10px] font-black uppercase text-indigo-600">Promo Discount</span>
-                <span className="text-sm font-black text-indigo-600">-${discountAmount.toFixed(2)}</span>
+                <span className="text-[10px] font-black uppercase text-indigo-600">
+                  Promo Discount
+                </span>
+                <span className="text-sm font-black text-indigo-600">
+                  -${discountAmount.toFixed(2)}
+                </span>
               </div>
             )}
             <div className="flex justify-between pt-4">
