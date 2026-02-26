@@ -10,6 +10,31 @@ export type PromoCode = {
   expiryDate: string;
   minOrderValue?: number;
   isActive: boolean;
+  maxUsage?: number;
+  usedCount: number;
+  stats?: {
+    totalDiscount: number;
+    totalRevenue: number;
+    isExpired: boolean;
+  };
+};
+
+export type AdminPromoStats = {
+  totalPromos: number;
+  usedPromos: number;
+  unusedPromos: number;
+  activePromos: number;
+  expiredPromos: number;
+};
+
+export type PromosListResponse = {
+  success: boolean;
+  total: number;
+  page: number;
+  pages: number;
+  limit: number;
+  stats: AdminPromoStats;
+  data: PromoCode[];
 };
 
 export type SavePromoCodePayload = {
@@ -19,6 +44,7 @@ export type SavePromoCodePayload = {
   expiryDate: string;
   minOrderValue?: number;
   isActive?: boolean;
+  maxUsage?: number;
 };
 
 export type ApplyPromoResponse = {
@@ -32,8 +58,19 @@ export const createPromoCode = async (payload: SavePromoCodePayload) => {
   return res.data;
 };
 
-export const fetchPromoCodes = async () => {
-  const res = await apiClient.get<PromoCode[]>("/promos");
+export const fetchPromoCodes = async (filters?: {
+  search?: string;
+  usageStatus?: "used" | "unused" | "all";
+  page?: number;
+  limit?: number;
+}) => {
+  const params: Record<string, string> = {};
+  if (filters?.search) params.search = filters.search;
+  if (filters?.usageStatus) params.usageStatus = filters.usageStatus;
+  if (filters?.page) params.page = String(filters.page);
+  if (filters?.limit) params.limit = String(filters.limit);
+
+  const res = await apiClient.get<PromosListResponse>("/promos", { params });
   return res.data;
 };
 
@@ -55,6 +92,6 @@ export const fetchPromoCodeById = async (id: string) => {
 };
 
 export const updatePromoCode = async (id: string, payload: Partial<SavePromoCodePayload>) => {
-  const res = await apiClient.put<PromoCode>(`/promos/${id}`, payload);
+  const res = await apiClient.patch<PromoCode>(`/promos/${id}`, payload);
   return res.data;
 };

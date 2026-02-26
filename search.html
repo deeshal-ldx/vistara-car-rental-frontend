@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Vistara Car Rental</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-slate-900">
+    <div class="min-h-screen flex items-center justify-center p-4">
+      <div
+        class="w-full max-w-5xl bg-white rounded-[2.5rem] shadow-2xl shadow-indigo-100/50 border border-slate-100 px-6 py-6"
+      >
+        <h1 class="text-xl font-black text-slate-900 mb-4">
+          Find Your Next Adventure
+        </h1>
+
+        <form
+          id="car-search-form"
+          class="flex flex-col gap-4 lg:flex-row lg:items-end"
+        >
+          <div class="flex-1 flex flex-col gap-3">
+            <div
+              class="bg-slate-50 rounded-2xl border border-transparent focus-within:border-indigo-500 transition-all px-4 py-3"
+            >
+              <label
+                class="text-[10px] font-black text-slate-400 uppercase mb-1 flex items-center gap-2"
+              >
+                <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                Pickup Location
+              </label>
+              <input
+                id="pickupLocation"
+                required
+                class="w-full bg-transparent font-bold text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-300 text-sm"
+                placeholder="City, Airport or Hotel"
+              />
+            </div>
+
+            <div
+              class="bg-slate-50 rounded-2xl border border-transparent focus-within:border-indigo-500 transition-all px-4 py-3"
+            >
+              <label
+                class="text-[10px] font-black text-slate-400 uppercase mb-1 flex items-center gap-2"
+              >
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                Drop-off (Optional)
+              </label>
+              <input
+                id="dropoffLocation"
+                class="w-full bg-transparent font-bold text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-300 text-sm"
+                placeholder="Same as pickup"
+              />
+            </div>
+          </div>
+
+          <!-- Dates & Times -->
+          <div class="flex-1 grid grid-cols-2 gap-3">
+            <div class="bg-slate-50 rounded-2xl px-4 py-3">
+              <label
+                class="text-[10px] font-black text-slate-400 uppercase mb-1 block"
+              >
+                Pickup Date
+              </label>
+              <input
+                id="pickupDate"
+                type="date"
+                required
+                class="w-full bg-transparent font-semibold text-slate-900 outline-none text-sm"
+              />
+            </div>
+            <div class="bg-slate-50 rounded-2xl px-4 py-3">
+              <label
+                class="text-[10px] font-black text-slate-400 uppercase mb-1 block"
+              >
+                Return Date
+              </label>
+              <input
+                id="returnDate"
+                type="date"
+                required
+                class="w-full bg-transparent font-semibold text-slate-900 outline-none text-sm"
+              />
+            </div>
+
+            <div class="bg-slate-50 rounded-2xl px-4 py-3">
+              <label
+                class="text-[10px] font-black text-slate-400 uppercase mb-1 block"
+              >
+                Pickup Time
+              </label>
+              <input
+                id="pickupTime"
+                type="time"
+                required
+                class="w-full bg-transparent font-semibold text-slate-900 outline-none text-sm"
+              />
+            </div>
+            <div class="bg-slate-50 rounded-2xl px-4 py-3">
+              <label
+                class="text-[10px] font-black text-slate-400 uppercase mb-1 block"
+              >
+                Return Time
+              </label>
+              <input
+                id="returnTime"
+                type="time"
+                required
+                class="w-full bg-transparent font-semibold text-slate-900 outline-none text-sm"
+              />
+            </div>
+          </div>
+
+          <div class="flex-1 flex flex-col gap-3">
+            <div
+              class="bg-slate-50 rounded-2xl px-4 py-3 flex items-center justify-between border border-slate-100"
+            >
+              <span
+                class="text-[10px] font-black uppercase text-slate-400 mr-2"
+              >
+                Driver Age
+              </span>
+              <div class="flex gap-2">
+                <button
+                  type="button"
+                  data-age="18-29"
+                  class="cr-age-btn px-3 py-1.5 rounded-xl text-[11px] font-bold text-slate-500 bg-white shadow-sm border border-slate-200"
+                >
+                  18–29
+                </button>
+                <button
+                  type="button"
+                  data-age="30-69"
+                  class="cr-age-btn px-3 py-1.5 rounded-xl text-[11px] font-bold text-indigo-600 bg-white shadow-sm border border-indigo-500"
+                >
+                  30–69
+                </button>
+                <button
+                  type="button"
+                  data-age="70+"
+                  class="cr-age-btn px-3 py-1.5 rounded-xl text-[11px] font-bold text-slate-500 bg-white shadow-sm border border-slate-200"
+                >
+                  70+
+                </button>
+              </div>
+              <input type="hidden" id="driverAge" value="30-69" />
+            </div>
+
+            <div class="flex flex-col gap-2 items-stretch">
+              <p
+                id="searchError"
+                class="text-[11px] font-bold text-red-500 min-h-[1.5rem]"
+              ></p>
+              <button
+                type="submit"
+                class="w-full bg-slate-900 text-white px-6 py-3 rounded-2xl font-black text-[11px] tracking-[0.18em] flex items-center justify-center gap-2 hover:bg-indigo-600 transition-all duration-200 shadow-lg active:scale-95 uppercase"
+              >
+                Search Now
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var BOOKING_BASE_URL =
+          "https://vistara-car-rental-frontend.vercel.app/booking";
+
+        var form = document.getElementById("car-search-form");
+        var pickupLocationInput = document.getElementById("pickupLocation");
+        var dropoffLocationInput = document.getElementById("dropoffLocation");
+        var pickupDateInput = document.getElementById("pickupDate");
+        var returnDateInput = document.getElementById("returnDate");
+        var pickupTimeInput = document.getElementById("pickupTime");
+        var returnTimeInput = document.getElementById("returnTime");
+        var driverAgeInput = document.getElementById("driverAge");
+        var errorEl = document.getElementById("searchError");
+        var ageButtons = document.querySelectorAll(".cr-age-btn");
+
+        var now = new Date();
+        var pickupDefault = new Date(now.getTime() + 2 * 60 * 60 * 1000);
+        var pickupTimeDefault = pickupDefault.toTimeString().slice(0, 5);
+        var returnDefault = new Date(
+          pickupDefault.getTime() + 24 * 60 * 60 * 1000,
+        );
+        var returnTimeDefault = returnDefault.toTimeString().slice(0, 5);
+        var todayStr = new Date().toISOString().slice(0, 10);
+
+        pickupDateInput.value = todayStr;
+        returnDateInput.value = todayStr;
+        pickupTimeInput.value = pickupTimeDefault;
+        returnTimeInput.value = returnTimeDefault;
+
+        ageButtons.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var value = btn.getAttribute("data-age");
+            driverAgeInput.value = value;
+            ageButtons.forEach(function (b) {
+              b.classList.remove("text-indigo-600", "border-indigo-500");
+              b.classList.add("text-slate-500", "border-slate-200");
+            });
+            btn.classList.remove("text-slate-500", "border-slate-200");
+            btn.classList.add("text-indigo-600", "border-indigo-500");
+          });
+        });
+
+        function showError(msg) {
+          errorEl.textContent = msg || "";
+        }
+
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+          showError("");
+
+          var pickupLocation = pickupLocationInput.value || "";
+          var dropoffLocation = dropoffLocationInput.value || "";
+          var pickupDate = pickupDateInput.value;
+          var returnDate = returnDateInput.value;
+          var pickupTime = pickupTimeInput.value || pickupTimeDefault;
+          var returnTime = returnTimeInput.value || returnTimeDefault;
+          var driverAge = driverAgeInput.value || "30-69";
+
+          if (!pickupDate || !returnDate) {
+            showError("Please select both pickup and return dates.");
+            return;
+          }
+
+          var start = new Date(pickupDate + "T00:00:00");
+          var end = new Date(returnDate + "T00:00:00");
+          var diffMs = end.getTime() - start.getTime();
+          var dayCount = Math.round(diffMs / (1000 * 60 * 60 * 24));
+          if (dayCount < 3) {
+            showError("Minimum rental period is 3 days.");
+            return;
+          }
+
+          var pickupNormalized = pickupLocation.trim().toLowerCase();
+          var dropoffNormalized = dropoffLocation.trim().toLowerCase();
+          if (
+            pickupNormalized &&
+            dropoffNormalized &&
+            pickupNormalized === dropoffNormalized
+          ) {
+            showError("Pickup and drop-off locations must be different.");
+            return;
+          }
+
+          var params = new URLSearchParams();
+          if (pickupLocation) params.set("pickupLocation", pickupLocation);
+          if (dropoffLocation) params.set("dropoffLocation", dropoffLocation);
+
+          params.set("pickupDate", pickupDate);
+          params.set("returnDate", returnDate);
+          params.set("pickupTime", pickupTime);
+          params.set("returnTime", returnTime);
+          params.set("driverAge", driverAge);
+          params.set("location", pickupLocation);
+          params.set("startDate", pickupDate + "T" + pickupTime + ":00");
+          params.set("endDate", returnDate + "T" + returnTime + ":00");
+
+          var url = BOOKING_BASE_URL + "?" + params.toString();
+          window.location.href = url;
+        });
+      })();
+    </script>
+  </body>
+</html>

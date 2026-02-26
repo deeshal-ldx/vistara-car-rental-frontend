@@ -2,12 +2,18 @@
 
 import { Check } from "lucide-react";
 
-interface BookingStepsProps {
-  activeStep: number;
-  onChangeStep: any;
+interface Step {
+  id: number;
+  name: string;
 }
 
-const STEPS = [
+interface BookingStepsProps {
+  activeStep: number;
+  onChangeStep?: any;
+  steps?: Step[];
+}
+
+const DEFAULT_STEPS: Step[] = [
   { id: 1, name: "Vehicle List" },
   { id: 2, name: "Add Options" },
   { id: 3, name: "Driver Details" },
@@ -17,12 +23,14 @@ const STEPS = [
 export default function BookingSteps({
   activeStep,
   onChangeStep,
+  steps = DEFAULT_STEPS,
 }: BookingStepsProps) {
+  const currentSteps = steps;
   return (
     <div className="w-full py-4">
       {/* Container background is white to create the arrow gaps */}
       <div className="flex items-center w-full h-12 bg-white gap-[2px]">
-        {STEPS.map((step, index) => {
+        {currentSteps.map((step, index) => {
           const isActive = step.id === activeStep;
           const isCompleted = step.id < activeStep;
 
@@ -45,7 +53,7 @@ export default function BookingSteps({
                 clipPath:
                   index === 0
                     ? "polygon(0% 0%, 95% 0%, 100% 50%, 95% 100%, 0% 100%)"
-                    : index === STEPS.length - 1
+                    : index === currentSteps.length - 1
                       ? "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%, 5% 50%)"
                       : "polygon(0% 0%, 95% 0%, 100% 50%, 95% 100%, 0% 100%, 5% 50%)",
               }}

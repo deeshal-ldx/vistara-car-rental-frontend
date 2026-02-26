@@ -112,6 +112,18 @@ export default function BookingResultsContent() {
   const [paymentIntent, setPaymentIntent] =
     useState<CreatePaymentIntentResponse | null>(null);
 
+  // --- Handle direct car selection ---
+  useEffect(() => {
+    const carId = searchParams.get("carId");
+    if (carId && cars && cars.length > 0 && !selectedCar && activeStep === 1) {
+      const car = cars.find((c) => c._id === carId);
+      if (car) {
+        setSelectedCar(car);
+        setActiveStep(2);
+      }
+    }
+  }, [cars, searchParams, selectedCar, activeStep]);
+
   // Driver States
   const [driverTitle, setDriverTitle] = useState<"Mr." | "Ms." | "Mrs.">("Mr.");
   const [driverFirstName, setDriverFirstName] = useState("");

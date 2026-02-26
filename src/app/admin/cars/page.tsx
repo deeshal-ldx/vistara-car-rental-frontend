@@ -7,8 +7,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Car, fetchCars, deleteCar, SaveCarPayload, createCar, updateCar } from "@/lib/carService";
-import { Plus, Search, Edit2, Trash2, Camera, MapPin, Gauge, AlertTriangle, X } from "lucide-react";
+import { Car, fetchAdminCars, deleteCar, AdminCarStats } from "@/lib/carService";
+import { Plus, Search, Edit2, Trash2, Camera, MapPin, Gauge, AlertTriangle, X, Car as CarIcon, CheckCircle, XCircle, Clock } from "lucide-react";
 import Link from "next/link";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogOverlay } from "@/components/ui/dialog";
 
@@ -18,11 +18,32 @@ export default function CarsManagementPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
+  const [availabilityFilter, setAvailabilityFilter] = useState<"available" | "booked" | "all">("all");
+  const [typeFilter, setTypeFilter] = useState("");
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const [limit] = useState(10);
+  const [stats, setStats] = useState<AdminCarStats>({
+    totalCars: 0,
+    bookedCars: 0,
+    availableCars: 0,
+  });
+
   const loadCars = async () => {
     setLoading(true);
     try {
-      const data = await fetchCars();
-      setCars(data);
+      const res = await fetchAdminCars({
+        status: availabilityFilter !== "all" ? availabilityFilter : undefined,
+        type: typeFilter || undefined,
+        search: searchTerm || undefined,
+        page,
+        limit,
+      });
+      setCars(res.data);
+      setTotalPages(res.pages);
+      setTotalCount(res.total);
+      setStats(res.stats);
     } catch (error) {
       console.error("Failed to fetch cars", error);
     } finally {
@@ -32,7 +53,20 @@ export default function CarsManagementPage() {
 
   useEffect(() => {
     loadCars();
-  }, []);
+  }, [page]);
+
+  const handleApplyFilters = () => {
+    setPage(1);
+    loadCars();
+  };
+
+  const handleResetFilters = () => {
+    setSearchTerm("");
+    setAvailabilityFilter("all");
+    setTypeFilter("");
+    setPage(1);
+    setTimeout(loadCars, 0);
+  };
 
   const handleDelete = async () => {
     if (!deleteId) return;
@@ -45,11 +79,6 @@ export default function CarsManagementPage() {
     }
   };
 
-  const filteredCars = cars.filter(c => 
-    c.make.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    c.carModel.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    c.location.toLowerCase().includes(searchTerm.toLowerCase())
-  );
 
   return (
     <AdminLayout>
@@ -68,19 +97,96 @@ export default function CarsManagementPage() {
           </Link>
         </div>
 
+        {/* Stats Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-3 gap-4">
+          <Card className="border-none shadow-sm bg-indigo-50/50 overflow-hidden">
+            <CardContent className="p-4 flex items-center gap-4">
+              <div className="p-3 bg-indigo-500 rounded-2xl text-white shrink-0">
+                <CarIcon className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-black text-indigo-400 uppercase tracking-widest truncate">Total Fleet</p>
+                <p className="text-xl font-black text-slate-900 truncate">{stats.totalCars} Vehicles</p>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="border-none shadow-sm bg-emerald-50/50 overflow-hidden">
+            <CardContent className="p-4 flex items-center gap-4">
+              <div className="p-3 bg-emerald-500 rounded-2xl text-white shrink-0">
+                <CheckCircle className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-black text-emerald-400 uppercase tracking-widest truncate">Available Now</p>
+                <p className="text-xl font-black text-slate-900 truncate">{stats.availableCars} Active</p>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="border-none shadow-sm bg-amber-50/50 overflow-hidden">
+            <CardContent className="p-4 flex items-center gap-4">
+              <div className="p-3 bg-amber-500 rounded-2xl text-white shrink-0">
+                <Clock className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-black text-amber-400 uppercase tracking-widest truncate">Currently Booked</p>
+                <p className="text-xl font-black text-slate-900 truncate">{stats.bookedCars} Vehicles</p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
         <Card className="border-none shadow-sm">
            <CardHeader className="p-6 pb-0">
-             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-                <div className="relative w-full md:w-96">
-                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                  <Input 
-                    placeholder="Search by make, model or location..." 
-                    className="pl-11 h-12 rounded-2xl border-slate-100 bg-slate-50 focus:bg-white transition-all"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                  />
+              <div className="flex flex-col gap-4 mb-6">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="relative w-full md:w-96">
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                    <Input 
+                      placeholder="Search by make or model..." 
+                      className="pl-11 h-12 rounded-2xl border-slate-100 bg-slate-50 focus:bg-white transition-all"
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3 flex-1 justify-end">
+                    <div className="flex flex-col gap-1 w-full sm:w-auto">
+                      <span className="text-[9px] font-black text-slate-400 uppercase pl-2 tracking-widest">Status</span>
+                      <select
+                        value={availabilityFilter}
+                        onChange={(e) => setAvailabilityFilter(e.target.value as any)}
+                        className="h-10 rounded-2xl border border-slate-100 bg-slate-50 px-3 text-xs font-bold uppercase tracking-tight text-slate-600 w-full sm:w-32"
+                      >
+                        <option value="all">All Cars</option>
+                        <option value="available">Available</option>
+                        <option value="booked">Booked</option>
+                      </select>
+                    </div>
+                    <div className="flex flex-col gap-1 w-full sm:w-auto">
+                      <span className="text-[9px] font-black text-slate-400 uppercase pl-2 tracking-widest">Car Type</span>
+                      <Input
+                        placeholder="Type..."
+                        value={typeFilter}
+                        onChange={(e) => setTypeFilter(e.target.value)}
+                        className="h-10 rounded-2xl border border-slate-100 bg-slate-50 px-3 text-xs font-bold uppercase tracking-tight text-slate-600 w-full sm:w-32"
+                      />
+                    </div>
+                    <div className="flex items-end gap-2 h-full mt-auto">
+                      <Button 
+                        onClick={handleApplyFilters}
+                        className="h-10 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-[10px] uppercase tracking-widest shadow-md shadow-indigo-100"
+                      >
+                        Apply Filters
+                      </Button>
+                      <Button 
+                        variant="outline"
+                        onClick={handleResetFilters}
+                        className="h-10 px-4 rounded-2xl border-slate-100 text-slate-400 hover:text-slate-600 font-bold text-[10px] uppercase tracking-widest"
+                      >
+                        Reset
+                      </Button>
+                    </div>
+                  </div>
                 </div>
-             </div>
+              </div>
           </CardHeader>
           <CardContent className="p-0">
             <Table>
@@ -95,7 +201,7 @@ export default function CarsManagementPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredCars.map((car) => (
+                {cars.map((car) => (
                   <TableRow key={car._id} className="border-slate-50 transition-all hover:bg-slate-50/50">
                     <TableCell className="pl-8">
                        <div className="w-16 h-12 bg-slate-100 rounded-xl overflow-hidden border border-slate-50">
@@ -107,7 +213,15 @@ export default function CarsManagementPage() {
                        </div>
                     </TableCell>
                     <TableCell>
-                      <div className="font-black text-slate-900">{car.make} {car.carModel}</div>
+                      <div className="flex items-center gap-2">
+                        <div className="font-black text-slate-900">{car.make} {car.carModel}</div>
+                        {car.isBooked && (
+                          <Badge className="bg-amber-100 text-amber-600 border-none px-2 rounded-lg text-[9px] font-black uppercase">Booked</Badge>
+                        )}
+                        {!car.isAvailable && (
+                          <Badge className="bg-rose-100 text-rose-600 border-none px-2 rounded-lg text-[9px] font-black uppercase">Maintenance</Badge>
+                        )}
+                      </div>
                       <div className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">{car.year} • {car.type}</div>
                     </TableCell>
                     <TableCell>
@@ -155,12 +269,12 @@ export default function CarsManagementPage() {
                     </TableCell>
                   </TableRow>
                 ))}
-                {filteredCars.length === 0 && !loading && (
+                {cars.length === 0 && !loading && (
                   <TableRow>
                      <TableCell colSpan={6} className="text-center py-20">
                       <div className="flex flex-col items-center gap-2 text-slate-400">
-                         {/* <CarIcon className="w-10 h-10 opacity-20" /> */}
-                         <p className="font-bold">Your fleet is empty. Add a car to get started.</p>
+                         <CarIcon className="w-10 h-10 opacity-20" />
+                         <p className="font-bold">No cars found matching your filters.</p>
                       </div>
                     </TableCell>
                   </TableRow>
@@ -169,6 +283,36 @@ export default function CarsManagementPage() {
             </Table>
           </CardContent>
         </Card>
+
+        {/* Pagination Section */}
+        <div className="flex items-center justify-between pt-2">
+          <p className="text-xs text-slate-500">
+            Showing {cars.length} of {totalCount} vehicles
+          </p>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={page <= 1 || loading}
+              onClick={() => setPage((p) => Math.max(p - 1, 1))}
+              className="h-8 rounded-xl text-xs"
+            >
+              Previous
+            </Button>
+            <span className="text-xs font-bold text-slate-500">
+              Page {page} of {totalPages}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={page >= totalPages || loading}
+              onClick={() => setPage((p) => p + 1)}
+              className="h-8 rounded-xl text-xs"
+            >
+              Next
+            </Button>
+          </div>
+        </div>
       </div>
 
       {/* Delete Confirmation Dialog */}

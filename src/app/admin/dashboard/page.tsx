@@ -31,11 +31,11 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     const loadData = async () => {
       try {
-        const [bookingsData, carsData] = await Promise.all([
-          fetchBookings(),
+        const [bookingsRes, carsData] = await Promise.all([
+          fetchBookings({ page: 1, limit: 5, sortBy: "createdAt", sortOrder: "desc" }),
           fetchCars(),
         ]);
-        setBookings(bookingsData.slice(0, 5));
+        setBookings(bookingsRes.data);
         setCarCount(carsData.length);
       } catch (error) {
         console.error("Failed to load dashboard data", error);

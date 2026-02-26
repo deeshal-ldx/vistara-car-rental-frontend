@@ -27,6 +27,7 @@ export default function PromoForm({
       ? new Date(initialData.expiryDate).toISOString().split("T")[0]
       : "",
     isActive: initialData?.isActive ?? true,
+    maxUsage: initialData?.maxUsage || 0,
   });
 
   const handleChange = (
@@ -142,18 +143,33 @@ export default function PromoForm({
               </span>
             </div>
             <CardContent className="p-6 space-y-6">
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">
-                  Minimum Order Value
-                </label>
-                <Input
-                  type="number"
-                  name="minOrderValue"
-                  value={formData.minOrderValue}
-                  onChange={handleChange}
-                  placeholder="0"
-                  className="rounded-xl border-slate-100 bg-slate-50 h-11"
-                />
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">
+                    Minimum Order Value
+                  </label>
+                  <Input
+                    type="number"
+                    name="minOrderValue"
+                    value={formData.minOrderValue}
+                    onChange={handleChange}
+                    placeholder="0"
+                    className="rounded-xl border-slate-100 bg-slate-50 h-11"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">
+                    Max Usage Limit
+                  </label>
+                  <Input
+                    type="number"
+                    name="maxUsage"
+                    value={formData.maxUsage || ""}
+                    onChange={handleChange}
+                    placeholder="Unlimited"
+                    className="rounded-xl border-slate-100 bg-slate-50 h-11"
+                  />
+                </div>
               </div>
 
               <div className="pt-4 border-t border-slate-50">

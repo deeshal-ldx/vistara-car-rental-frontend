@@ -494,101 +494,135 @@ export default function CarForm({
                 Pickup/Dropoff Points
               </span>
             </div>
-            <CardContent className="p-6 space-y-4">
-              <div className="grid grid-cols-1 gap-2">
-                <Input
-                  value={newLocation.name}
-                  onChange={(e) =>
-                    setNewLocation((prev) => ({
-                      ...prev,
-                      name: e.target.value,
-                    }))
-                  }
-                  placeholder="Location name..."
-                  className="rounded-xl border-slate-100 bg-slate-50 h-11"
-                />
-                <div className="grid grid-cols-2 gap-2">
+            <CardContent className="p-6 space-y-6">
+              <div className="grid grid-cols-1 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">
+                    Location Name
+                  </label>
                   <Input
-                    type="number"
-                    value={newLocation.pickUpFee}
+                    value={newLocation.name}
                     onChange={(e) =>
                       setNewLocation((prev) => ({
                         ...prev,
-                        pickUpFee: Number(e.target.value),
+                        name: e.target.value,
                       }))
                     }
-                    placeholder="Pickup Fee"
+                    placeholder="e.g. Airport, Grand Baie"
                     className="rounded-xl border-slate-100 bg-slate-50 h-11"
                   />
-                  <Input
-                    type="number"
-                    value={newLocation.dropOffFee}
-                    onChange={(e) =>
-                      setNewLocation((prev) => ({
-                        ...prev,
-                        dropOffFee: Number(e.target.value),
-                      }))
-                    }
-                    placeholder="Dropoff Fee"
-                    className="rounded-xl border-slate-100 bg-slate-50 h-11"
-                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">
+                      Pickup Fee (Rs)
+                    </label>
+                    <Input
+                      type="number"
+                      value={newLocation.pickUpFee}
+                      onChange={(e) =>
+                        setNewLocation((prev) => ({
+                          ...prev,
+                          pickUpFee: Number(e.target.value),
+                        }))
+                      }
+                      placeholder="0"
+                      className="rounded-xl border-slate-100 bg-slate-50 h-11"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">
+                      Dropoff Fee (Rs)
+                    </label>
+                    <Input
+                      type="number"
+                      value={newLocation.dropOffFee}
+                      onChange={(e) =>
+                        setNewLocation((prev) => ({
+                          ...prev,
+                          dropOffFee: Number(e.target.value),
+                        }))
+                      }
+                      placeholder="0"
+                      className="rounded-xl border-slate-100 bg-slate-50 h-11"
+                    />
+                  </div>
                 </div>
                 <Button
                   type="button"
                   onClick={addLocation}
-                  className="rounded-xl h-10 w-full border font-bold text-xs uppercase"
+                  className="rounded-xl h-11 w-full border-indigo-100 text-indigo-600 font-black text-[10px] uppercase tracking-widest bg-indigo-50/30 hover:bg-indigo-50"
                   variant="outline"
                 >
                   <Plus className="w-4 h-4 mr-2" /> Add Location Point
                 </Button>
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-4 pt-4 border-t border-slate-50 mt-4">
                 {formData.pickupDropoffLocations?.map((loc, idx) => (
                   <div
                     key={idx}
-                    className="flex flex-col gap-2 rounded-xl border border-slate-100 bg-slate-50 p-3"
+                    className="flex flex-col gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm"
                   >
-                    <div className="flex gap-2">
-                      <Input
-                        value={loc.name}
-                        onChange={(e) =>
-                          updateLocation(idx, { name: e.target.value })
-                        }
-                        placeholder="Location name"
-                        className="h-9 rounded-lg border-slate-100 bg-white text-xs font-semibold"
-                      />
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="flex-1 space-y-1.5">
+                        <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest pl-1">
+                          Location Name
+                        </label>
+                        <Input
+                          value={loc.name}
+                          onChange={(e) =>
+                            updateLocation(idx, { name: e.target.value })
+                          }
+                          placeholder="Location name"
+                          className="h-10 rounded-xl border-slate-100 bg-slate-50 text-xs font-bold focus:bg-white"
+                        />
+                      </div>
                       <button
                         type="button"
                         onClick={() => removeLocation(idx)}
-                        className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-slate-300 hover:text-red-500 hover:bg-red-50 transition-colors"
+                        className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-50 text-rose-400 hover:text-rose-600 transition-all self-end"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <Input
-                        type="number"
-                        value={loc.pickUpFee}
-                        onChange={(e) =>
-                          updateLocation(idx, {
-                            pickUpFee: Number(e.target.value || 0),
-                          })
-                        }
-                        placeholder="Pickup Fee"
-                        className="h-9 rounded-lg border-slate-100 bg-white text-xs"
-                      />
-                      <Input
-                        type="number"
-                        value={loc.dropOffFee}
-                        onChange={(e) =>
-                          updateLocation(idx, {
-                            dropOffFee: Number(e.target.value || 0),
-                          })
-                        }
-                        placeholder="Dropoff Fee"
-                        className="h-9 rounded-lg border-slate-100 bg-white text-xs"
-                      />
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-1.5">
+                        <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest pl-1">
+                          Pickup Fee
+                        </label>
+                        <div className="relative">
+                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400">Rs</span>
+                          <Input
+                            type="number"
+                            value={loc.pickUpFee}
+                            onChange={(e) =>
+                              updateLocation(idx, {
+                                pickUpFee: Number(e.target.value || 0),
+                              })
+                            }
+                            className="h-10 pl-8 rounded-xl border-slate-100 bg-slate-50 text-xs focus:bg-white"
+                          />
+                        </div>
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest pl-1">
+                          Dropoff Fee
+                        </label>
+                        <div className="relative">
+                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400">Rs</span>
+                          <Input
+                            type="number"
+                            value={loc.dropOffFee}
+                            onChange={(e) =>
+                              updateLocation(idx, {
+                                dropOffFee: Number(e.target.value || 0),
+                              })
+                            }
+                            className="h-10 pl-8 rounded-xl border-slate-100 bg-slate-50 text-xs focus:bg-white"
+                          />
+                        </div>
+                      </div>
                     </div>
                   </div>
                 ))}

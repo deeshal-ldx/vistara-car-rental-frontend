@@ -36,6 +36,19 @@ export type CreateBookingPayload = {
   }[];
   protectionPlanId?: string;
   promoCode?: string;
+  bookingType?: "rental" | "airport_transfer";
+  airportTransferDetails?: {
+    transferType: "one_way" | "two_way";
+    numberOfTravelers: number;
+    customerName: string;
+    customerEmail: string;
+    customerPhone: string;
+    flightNumber?: string;
+    pickupTime?: string;
+    returnDate?: string;
+    returnTime?: string;
+    additionalInfo?: string;
+  };
 };
 
 export type BookingSummary = {
@@ -60,6 +73,8 @@ export type BookingSummary = {
   status: BookingStatus;
   pickupLocation?: string;
   dropoffLocation?: string;
+  bookingType?: "rental" | "airport_transfer";
+  createdAt?: string;
 };
 
 export type BookingDetails = BookingSummary & {
@@ -100,6 +115,56 @@ export type BookingDetails = BookingSummary & {
     type: "flat" | "per_day";
     total: number;
   };
+  bookingType?: "rental" | "airport_transfer";
+  airportTransferDetails?: {
+    transferType: "one_way" | "two_way";
+    numberOfTravelers: number;
+    customerName: string;
+    customerEmail: string;
+    customerPhone: string;
+    flightNumber?: string;
+    pickupTime?: string;
+    returnDate?: string;
+    returnTime?: string;
+    additionalInfo?: string;
+  };
+};
+
+export type BookingListFilters = {
+  status?: string;
+  paymentStatus?: string;
+  carId?: string;
+  userId?: string;
+  pickupLocation?: string;
+  dropoffLocation?: string;
+  startDateFrom?: string;
+  startDateTo?: string;
+  bookingDate?: string;
+  bookingType?: string;
+  search?: string;
+  page?: number;
+  limit?: number;
+  sortBy?: string;
+  sortOrder?: "asc" | "desc";
+};
+
+export type BookingStats = {
+  totalRevenue: number;
+  pendingCount: number;
+  confirmedCount: number;
+  completedCount: number;
+  cancelledCount: number;
+  paidRevenue: number;
+};
+
+export type BookingListResponse = {
+  success: boolean;
+  total: number;
+  page: number;
+  pages: number;
+  limit: number;
+  stats: BookingStats;
+  data: BookingSummary[];
 };
 
 export const createBooking = async (payload: CreateBookingPayload) => {
@@ -107,8 +172,30 @@ export const createBooking = async (payload: CreateBookingPayload) => {
   return res.data;
 };
 
-export const fetchBookings = async () => {
-  const res = await apiClient.get<BookingSummary[]>("/bookings");
+export const fetchBookings = async (
+  filters?: BookingListFilters,
+): Promise<BookingListResponse> => {
+  const params: Record<string, string> = {};
+
+  if (filters?.status) params.status = filters.status;
+  if (filters?.paymentStatus) params.paymentStatus = filters.paymentStatus;
+  if (filters?.carId) params.carId = filters.carId;
+  if (filters?.userId) params.userId = filters.userId;
+  if (filters?.pickupLocation) params.pickupLocation = filters.pickupLocation;
+  if (filters?.dropoffLocation) params.dropoffLocation = filters.dropoffLocation;
+  if (filters?.startDateFrom) params.startDateFrom = filters.startDateFrom;
+  if (filters?.startDateTo) params.startDateTo = filters.startDateTo;
+  if (filters?.bookingDate) params.bookingDate = filters.bookingDate;
+  if (filters?.bookingType) params.bookingType = filters.bookingType;
+  if (filters?.search) params.search = filters.search;
+  if (filters?.page !== undefined) params.page = String(filters.page);
+  if (filters?.limit !== undefined) params.limit = String(filters.limit);
+  if (filters?.sortBy) params.sortBy = filters.sortBy;
+  if (filters?.sortOrder) params.sortOrder = filters.sortOrder;
+
+  const res = await apiClient.get<BookingListResponse>("/bookings", {
+    params,
+  });
   return res.data;
 };
 
@@ -137,5 +224,20 @@ export const updateBooking = async (id: string, payload: Partial<CreateBookingPa
 
 export const deleteBooking = async (id: string) => {
   const res = await apiClient.delete(`/bookings/${id}`);
+  return res.data;
+};
+
+export const fetchMyCurrentBookings = async (): Promise<BookingSummary[]> => {
+  const res = await apiClient.get<BookingSummary[]>("/bookings/me/current");
+  return res.data;
+};
+
+export const fetchMyPastBookings = async (): Promise<BookingSummary[]> => {
+  const res = await apiClient.get<BookingSummary[]>("/bookings/me/past");
+  return res.data;
+};
+
+export const fetchMyBookingDetails = async (id: string): Promise<BookingDetails> => {
+  const res = await apiClient.get<BookingDetails>(`/bookings/me/${id}`);
   return res.data;
 };

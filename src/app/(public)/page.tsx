@@ -14,6 +14,11 @@ import {
   User,
 } from "lucide-react";
 
+import AboutUs from "@/components/Home/AboutUs";
+import BrowseVehicle from "@/components/Home/BrowseVehicle";
+import Testimonials from "@/components/Home/Testimonials";
+import ContactSection from "@/components/Home/ContactSection";
+
 import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 
@@ -116,8 +121,9 @@ export default function Home() {
   };
 
   return (
-    <div className="relative h-[120vh] w-full overflow-hidden bg-slate-900">
-      <div className="absolute inset-0">
+    <main className="flex flex-col w-full">
+      <section className="relative h-[120vh] w-full overflow-hidden bg-slate-900">
+        <div className="absolute inset-0">
         <img
           src="https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&q=80&w=2000"
           className="h-full w-full object-cover opacity-60"
@@ -157,7 +163,7 @@ export default function Home() {
                 <div className="p-4 bg-slate-50 rounded-2xl border border-transparent focus-within:border-indigo-500 transition-all">
                   <label className="text-[10px] font-black text-slate-400 uppercase mb-1 flex items-center gap-2">
                     <ArrowRight className="w-4 h-4 text-slate-400" /> Drop-off
-                    (Optional)
+                    
                   </label>
                   <input
                     className="w-full bg-transparent font-bold text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-300"
@@ -303,6 +309,12 @@ export default function Home() {
           </div>
         </div>
       </div>
-    </div>
+      </section>
+
+      <AboutUs />
+      <BrowseVehicle />
+      <Testimonials />
+      {/* <ContactSection /> */}
+    </main>
   );
 }

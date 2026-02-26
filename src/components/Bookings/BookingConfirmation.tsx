@@ -295,14 +295,14 @@ export default function BookingConfirmation({
             <div className="flex justify-between text-xs text-slate-500">
               <span>Rental ({rentalDays} days)</span>
               <span className="font-bold text-slate-900">
-                ${baseRental.toFixed(2)}
+                Rs {baseRental.toFixed(2)}
               </span>
             </div>
             {deliveryFee > 0 && (
               <div className="flex justify-between text-xs text-slate-500">
                 <span>Pick-up Fee</span>
                 <span className="font-bold text-slate-900">
-                  ${deliveryFee.toFixed(2)}
+                  Rs {deliveryFee.toFixed(2)}
                 </span>
               </div>
             )}
@@ -310,7 +310,7 @@ export default function BookingConfirmation({
               <div className="flex justify-between text-xs text-slate-500">
                 <span>Drop-off Fee</span>
                 <span className="font-bold text-slate-900">
-                  ${dropoffFee.toFixed(2)}
+                  Rs {dropoffFee.toFixed(2)}
                 </span>
               </div>
             )}
@@ -318,7 +318,7 @@ export default function BookingConfirmation({
               <div className="flex justify-between text-xs text-slate-500">
                 <span>Extra Add-ons</span>
                 <span className="font-bold text-slate-900">
-                  +${extrasTotal.toFixed(2)}
+                  +Rs {extrasTotal.toFixed(2)}
                 </span>
               </div>
             )}
@@ -326,7 +326,7 @@ export default function BookingConfirmation({
               <div className="flex justify-between text-xs text-slate-500">
                 <span>Protection Coverage</span>
                 <span className="font-bold text-slate-900">
-                  +${protectionTotal.toFixed(2)}
+                  +Rs {protectionTotal.toFixed(2)}
                 </span>
               </div>
             )}
@@ -336,7 +336,7 @@ export default function BookingConfirmation({
                   Promo Discount
                 </span>
                 <span className="text-sm font-black text-indigo-600">
-                  -${discountAmount.toFixed(2)}
+                  -Rs {discountAmount.toFixed(2)}
                 </span>
               </div>
             )}
@@ -345,13 +345,13 @@ export default function BookingConfirmation({
                 Total Price
               </span>
               <span className="text-xl font-black text-indigo-600">
-                ${totalAmount.toFixed(2)}
+                Rs {totalAmount.toFixed(2)}
               </span>
             </div>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+        {/* <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
           <div className="flex items-start gap-3">
             <ShieldCheck className="w-5 h-5 text-emerald-600 mt-0.5" />
             <div>
@@ -364,7 +364,7 @@ export default function BookingConfirmation({
               </p>
             </div>
           </div>
-        </div>
+        </div> */}
       </aside>
     </div>
   );

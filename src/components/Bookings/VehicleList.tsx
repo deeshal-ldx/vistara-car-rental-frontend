@@ -35,7 +35,7 @@ type VehicleListProps = {
   seats?: number;
   mileage?: string;
   fuelPolicy?: string;
-  onApplyFilters: (filters: {
+  onApplyFilters?: (filters: {
     minPrice?: number;
     maxPrice?: number;
     transmission?: string;
@@ -45,6 +45,8 @@ type VehicleListProps = {
     fuelPolicy?: string;
   }) => void;
   onSelectCar: (car: Car) => void;
+  isAirportTransfer?: boolean;
+  transferType?: "one_way" | "two_way";
 };
 
 export default function VehicleList({
@@ -67,6 +69,8 @@ export default function VehicleList({
   fuelPolicy,
   onApplyFilters,
   onSelectCar,
+  isAirportTransfer = false,
+  transferType = "one_way",
 }: VehicleListProps) {
   const PRICE_MIN = 0;
   const PRICE_MAX = 1000;
@@ -312,7 +316,7 @@ export default function VehicleList({
               type="button"
               onClick={() => {
                 const [minVal, maxVal] = priceRange;
-                onApplyFilters({
+              onApplyFilters?.({
                   minPrice: minVal,
                   maxPrice: maxVal,
                   transmission: localTransmission,
@@ -455,10 +459,15 @@ export default function VehicleList({
                     </div>
                     <div className="text-right">
                       <p className="text-2xl font-black text-indigo-600">
-                        Rs {car.pricePerDay}
+                        Rs{" "}
+                        {isAirportTransfer && car.airportTransferPrice
+                          ? (transferType === "one_way"
+                            ? car.airportTransferPrice.oneWay
+                            : car.airportTransferPrice.twoWay)
+                          : car.pricePerDay}
                       </p>
                       <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">
-                        Total per day
+                        {isAirportTransfer ? "Total Price" : "Total per day"}
                       </p>
                     </div>
                   </div>

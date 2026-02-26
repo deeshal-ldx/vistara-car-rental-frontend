@@ -24,11 +24,16 @@ export type Car = {
   specs: CarSpecs;
   features: string[];
   description?: string;
+  airportTransferPrice?: {
+    oneWay: number;
+    twoWay: number;
+  };
   pickupDropoffLocations?: {
     name: string;
     pickUpFee: number;
     dropOffFee: number;
   }[];
+  isBooked?: boolean;
 };
 
 export type CarFilters = {
@@ -44,11 +49,30 @@ export type CarFilters = {
   mileage?: string;
   fuelPolicy?: string;
   features?: string[];
+  pickupLocation?: string;
+  dropoffLocation?: string;
+  supportsTransfer?: boolean;
 };
 
 type GetCarsResponse = {
   success: boolean;
   count: number;
+  data: Car[];
+};
+
+export type AdminCarStats = {
+  totalCars: number;
+  bookedCars: number;
+  availableCars: number;
+};
+
+export type AdminCarListResponse = {
+  success: boolean;
+  total: number;
+  page: number;
+  pages: number;
+  limit: number;
+  stats: AdminCarStats;
   data: Car[];
 };
 
@@ -72,12 +96,37 @@ export const fetchCars = async (filters?: any): Promise<Car[]> => {
   if (filters?.features && filters.features.length > 0) {
     params.features = filters.features.join(",");
   }
+  if (filters?.supportsTransfer !== undefined) {
+    params.supportsTransfer = String(filters.supportsTransfer);
+  }
 
   const res = await apiClient.get<GetCarsResponse>("/cars", {
     params,
   });
 
   return res.data.data;
+};
+
+export const fetchAdminCars = async (filters?: {
+  status?: "available" | "booked" | "all";
+  type?: string;
+  search?: string;
+  page?: number;
+  limit?: number;
+}): Promise<AdminCarListResponse> => {
+  const params: Record<string, string> = {};
+
+  if (filters?.status) params.status = filters.status;
+  if (filters?.type) params.type = filters.type;
+  if (filters?.search) params.search = filters.search;
+  if (filters?.page !== undefined) params.page = String(filters.page);
+  if (filters?.limit !== undefined) params.limit = String(filters.limit);
+
+  const res = await apiClient.get<AdminCarListResponse>("/cars/admin", {
+    params,
+  });
+
+  return res.data;
 };
 
 export const fetchCarById = async (id: string): Promise<Car> => {
@@ -99,6 +148,10 @@ export type SaveCarPayload = {
   specs: CarSpecs;
   features: string[];
   description?: string;
+  airportTransferPrice?: {
+    oneWay: number;
+    twoWay: number;
+  };
   pickupDropoffLocations?: {
     name: string;
     pickUpFee: number;
