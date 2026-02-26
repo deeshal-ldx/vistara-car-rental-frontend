@@ -125,14 +125,14 @@ export default function BookingsManagementPage() {
     setBookingType("");
     setBookingDate("");
     setPage(1);
-    // Use timeout to ensure state is updated before loading
+
     setTimeout(loadBookings, 0);
   };
 
   const handleStatusUpdate = async (id: string, status: BookingStatus) => {
     try {
       await updateBookingStatus(id, { status });
-      loadBookings(); 
+      loadBookings();
     } catch (error) {
       console.error("Failed to update booking status", error);
     }
@@ -175,8 +175,12 @@ export default function BookingsManagementPage() {
                 <DollarSign className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] font-black text-indigo-400 uppercase tracking-widest truncate">Total Revenue</p>
-                <p className="text-xl font-black text-slate-900 truncate">Rs {stats.totalRevenue.toLocaleString()}</p>
+                <p className="text-[10px] font-black text-indigo-400 uppercase tracking-widest truncate">
+                  Total Revenue
+                </p>
+                <p className="text-xl font-black text-slate-900 truncate">
+                  Rs {stats.totalRevenue.toLocaleString()}
+                </p>
               </div>
             </CardContent>
           </Card>
@@ -186,8 +190,12 @@ export default function BookingsManagementPage() {
                 <CreditCard className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] font-black text-emerald-400 uppercase tracking-widest truncate">Paid Revenue</p>
-                <p className="text-xl font-black text-slate-900 truncate">Rs {stats.paidRevenue.toLocaleString()}</p>
+                <p className="text-[10px] font-black text-emerald-400 uppercase tracking-widest truncate">
+                  Paid Revenue
+                </p>
+                <p className="text-xl font-black text-slate-900 truncate">
+                  Rs {stats.paidRevenue.toLocaleString()}
+                </p>
               </div>
             </CardContent>
           </Card>
@@ -197,8 +205,12 @@ export default function BookingsManagementPage() {
                 <Clock className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] font-black text-amber-400 uppercase tracking-widest truncate">Pending</p>
-                <p className="text-xl font-black text-slate-900 truncate">{stats.pendingCount}</p>
+                <p className="text-[10px] font-black text-amber-400 uppercase tracking-widest truncate">
+                  Pending
+                </p>
+                <p className="text-xl font-black text-slate-900 truncate">
+                  {stats.pendingCount}
+                </p>
               </div>
             </CardContent>
           </Card>
@@ -208,8 +220,12 @@ export default function BookingsManagementPage() {
                 <CheckCircle className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] font-black text-blue-400 uppercase tracking-widest truncate">Confirmed</p>
-                <p className="text-xl font-black text-slate-900 truncate">{stats.confirmedCount}</p>
+                <p className="text-[10px] font-black text-blue-400 uppercase tracking-widest truncate">
+                  Confirmed
+                </p>
+                <p className="text-xl font-black text-slate-900 truncate">
+                  {stats.confirmedCount}
+                </p>
               </div>
             </CardContent>
           </Card>
@@ -219,8 +235,12 @@ export default function BookingsManagementPage() {
                 <CheckCircle className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] font-black text-purple-400 uppercase tracking-widest truncate">Completed</p>
-                <p className="text-xl font-black text-slate-900 truncate">{stats.completedCount}</p>
+                <p className="text-[10px] font-black text-purple-400 uppercase tracking-widest truncate">
+                  Completed
+                </p>
+                <p className="text-xl font-black text-slate-900 truncate">
+                  {stats.completedCount}
+                </p>
               </div>
             </CardContent>
           </Card>
@@ -230,8 +250,12 @@ export default function BookingsManagementPage() {
                 <XCircle className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] font-black text-rose-400 uppercase tracking-widest truncate">Cancelled</p>
-                <p className="text-xl font-black text-slate-900 truncate">{stats.cancelledCount}</p>
+                <p className="text-[10px] font-black text-rose-400 uppercase tracking-widest truncate">
+                  Cancelled
+                </p>
+                <p className="text-xl font-black text-slate-900 truncate">
+                  {stats.cancelledCount}
+                </p>
               </div>
             </CardContent>
           </Card>
@@ -255,7 +279,9 @@ export default function BookingsManagementPage() {
                 </div>
                 <div className="flex flex-wrap items-center gap-3 flex-1 justify-end">
                   <div className="flex flex-col gap-1 w-full sm:w-auto">
-                    <span className="text-[9px] font-black text-slate-400 uppercase pl-2 tracking-widest">Status</span>
+                    <span className="text-[9px] font-black text-slate-400 uppercase pl-2 tracking-widest">
+                      Status
+                    </span>
                     <select
                       value={statusFilter}
                       onChange={(e) => {
@@ -272,7 +298,9 @@ export default function BookingsManagementPage() {
                     </select>
                   </div>
                   <div className="flex flex-col gap-1 w-full sm:w-auto">
-                    <span className="text-[9px] font-black text-slate-400 uppercase pl-2 tracking-widest">Payment</span>
+                    <span className="text-[9px] font-black text-slate-400 uppercase pl-2 tracking-widest">
+                      Payment
+                    </span>
                     <select
                       value={paymentStatusFilter}
                       onChange={(e) => {
@@ -288,7 +316,9 @@ export default function BookingsManagementPage() {
                     </select>
                   </div>
                   <div className="flex flex-col gap-1 w-full sm:w-auto">
-                    <span className="text-[9px] font-black text-slate-400 uppercase pl-2 tracking-widest">Type</span>
+                    <span className="text-[9px] font-black text-slate-400 uppercase pl-2 tracking-widest">
+                      Type
+                    </span>
                     <select
                       value={bookingType}
                       onChange={(e) => {
@@ -306,7 +336,9 @@ export default function BookingsManagementPage() {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="flex flex-col gap-1">
-                  <span className="text-[9px] font-black text-slate-400 uppercase pl-2 tracking-widest">Pickup</span>
+                  <span className="text-[9px] font-black text-slate-400 uppercase pl-2 tracking-widest">
+                    Pickup
+                  </span>
                   <Input
                     placeholder="Filter by pickup location"
                     className="h-10 rounded-2xl border-slate-100 bg-slate-50 focus:bg-white text-xs"
@@ -318,7 +350,9 @@ export default function BookingsManagementPage() {
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <span className="text-[9px] font-black text-slate-400 uppercase pl-2 tracking-widest">Dropoff</span>
+                  <span className="text-[9px] font-black text-slate-400 uppercase pl-2 tracking-widest">
+                    Dropoff
+                  </span>
                   <Input
                     placeholder="Filter by drop-off location"
                     className="h-10 rounded-2xl border-slate-100 bg-slate-50 focus:bg-white text-xs"
@@ -330,7 +364,9 @@ export default function BookingsManagementPage() {
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <span className="text-[9px] font-black text-slate-400 uppercase pl-2 tracking-widest">Start From</span>
+                  <span className="text-[9px] font-black text-slate-400 uppercase pl-2 tracking-widest">
+                    Start From
+                  </span>
                   <Input
                     type="date"
                     className="h-10 rounded-2xl border-slate-100 bg-slate-50 focus:bg-white text-xs"
@@ -342,7 +378,9 @@ export default function BookingsManagementPage() {
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <span className="text-[9px] font-black text-slate-400 uppercase pl-2 tracking-widest">Start To</span>
+                  <span className="text-[9px] font-black text-slate-400 uppercase pl-2 tracking-widest">
+                    Start To
+                  </span>
                   <Input
                     type="date"
                     className="h-10 rounded-2xl border-slate-100 bg-slate-50 focus:bg-white text-xs"
@@ -354,7 +392,9 @@ export default function BookingsManagementPage() {
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <span className="text-[9px] font-black text-slate-400 uppercase pl-2 tracking-widest">Active On Date</span>
+                  <span className="text-[9px] font-black text-slate-400 uppercase pl-2 tracking-widest">
+                    Active On Date
+                  </span>
                   <Input
                     type="date"
                     className="h-10 rounded-2xl border-slate-100 bg-slate-50 focus:bg-white text-xs"
@@ -366,13 +406,13 @@ export default function BookingsManagementPage() {
                   />
                 </div>
                 <div className="flex items-end gap-2 lg:col-span-1 sm:col-span-2">
-                  <Button 
+                  <Button
                     onClick={handleApplyFilters}
                     className="h-10 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-[10px] uppercase tracking-widest flex-1 shadow-md shadow-indigo-100 min-w-[120px]"
                   >
                     Apply Filters
                   </Button>
-                  <Button 
+                  <Button
                     variant="outline"
                     onClick={handleResetFilters}
                     className="h-10 px-4 rounded-2xl border-slate-100 text-slate-400 hover:text-slate-600 font-bold text-[10px] uppercase tracking-widest"
@@ -462,12 +502,14 @@ export default function BookingsManagementPage() {
                         <Badge
                           className={cn(
                             "uppercase text-[9px] font-black tracking-widest px-3 border-none",
-                            booking.bookingType === "airport_transfer" 
-                              ? "bg-purple-600 text-white shadow-sm shadow-purple-100" 
-                              : "bg-blue-600 text-white shadow-sm shadow-blue-100"
+                            booking.bookingType === "airport_transfer"
+                              ? "bg-purple-600 text-white shadow-sm shadow-purple-100"
+                              : "bg-blue-600 text-white shadow-sm shadow-blue-100",
                           )}
                         >
-                          {booking.bookingType === "airport_transfer" ? "Transfer" : "Rental"}
+                          {booking.bookingType === "airport_transfer"
+                            ? "Transfer"
+                            : "Rental"}
                         </Badge>
                       </TableCell>
                       <TableCell>
@@ -482,7 +524,12 @@ export default function BookingsManagementPage() {
                       </TableCell>
                       <TableCell>
                         <div className="text-xs font-bold text-slate-700">
-                          {booking.createdAt ? format(new Date(booking.createdAt), "MMM dd, yyyy") : "N/A"}
+                          {booking.createdAt
+                            ? format(
+                                new Date(booking.createdAt),
+                                "MMM dd, yyyy",
+                              )
+                            : "N/A"}
                         </div>
                       </TableCell>
                       <TableCell>
@@ -492,13 +539,18 @@ export default function BookingsManagementPage() {
                       </TableCell>
                       <TableCell>
                         <div className="text-xs font-bold text-slate-700 truncate max-w-[120px]">
-                          {booking.dropoffLocation || booking.pickupLocation || "N/A"}
+                          {booking.dropoffLocation ||
+                            booking.pickupLocation ||
+                            "N/A"}
                         </div>
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-col">
                           <span className="text-xs font-bold text-slate-700">
-                            {format(new Date(booking.startDate), "MMM dd, yyyy")}
+                            {format(
+                              new Date(booking.startDate),
+                              "MMM dd, yyyy",
+                            )}
                           </span>
                           <span className="text-[10px] font-black text-indigo-500 uppercase">
                             {format(new Date(booking.startDate), "HH:mm")}
