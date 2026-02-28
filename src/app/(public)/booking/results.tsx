@@ -231,7 +231,7 @@ export default function BookingResultsContent() {
 
   const handleRemovePromo = () => setAppliedPromo(null);
 
-  // --- Dynamic UI Logic ---
+  
   const getBackAction = () => {
     switch (activeStep) {
       case 2:

@@ -89,6 +89,16 @@ export default function Navbar() {
             >
               ABOUT US
             </Link>
+            <Link 
+              href="/contact" 
+              className={`px-4 py-2 rounded-xl text-[11px] font-black tracking-[0.1em] transition-all duration-300 ${
+                isActive('/contact') 
+                  ? 'text-[#1a3626] bg-green-50' 
+                  : 'text-slate-600 hover:text-green-600 hover:bg-green-50/50'
+              }`}
+            >
+              CONTACT
+            </Link>
           </nav>
 
           {/* User Section */}
@@ -168,6 +178,13 @@ export default function Navbar() {
                   className={`block px-4 py-3 rounded-2xl text-[11px] font-black tracking-[0.1em] ${isActive('/about-us') ? 'bg-indigo-50 text-indigo-600' : 'text-slate-600'}`}
                 >
                   ABOUT US
+                </Link>
+                <Link 
+                  href="/contact" 
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className={`block px-4 py-3 rounded-2xl text-[11px] font-black tracking-[0.1em] ${isActive('/contact') ? 'bg-indigo-50 text-indigo-600' : 'text-slate-600'}`}
+                >
+                  CONTACT
                 </Link>
              </nav>
 

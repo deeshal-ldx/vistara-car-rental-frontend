@@ -1,6 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
+import { useEffect, useRef } from "react";
 
 interface Step {
   id: number;
@@ -26,10 +27,33 @@ export default function BookingSteps({
   steps = DEFAULT_STEPS,
 }: BookingStepsProps) {
   const currentSteps = steps;
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    if (scrollContainerRef.current) {
+      const container = scrollContainerRef.current;
+      const activeTab = container.querySelector('[data-active="true"]');
+      if (activeTab) {
+        const tabEl = activeTab as HTMLElement;
+        const scrollPos = tabEl.offsetLeft - container.clientWidth / 2 + tabEl.clientWidth / 2;
+        
+        container.scrollTo({
+          left: scrollPos,
+          behavior: "smooth"
+        });
+      }
+    }
+  }, [activeStep]);
+
   return (
-    <div className="w-full py-4">
-      {/* Container background is white to create the arrow gaps */}
-      <div className="flex items-center w-full h-12 bg-white gap-[2px]">
+    <div 
+      className="w-full py-4 overflow-x-auto [&::-webkit-scrollbar]:hidden"
+      ref={scrollContainerRef}
+    >
+      
+      <div className="flex items-center w-full min-w-[500px] md:min-w-0 h-12 bg-white gap-[2px]">
         {currentSteps.map((step, index) => {
           const isActive = step.id === activeStep;
           const isCompleted = step.id < activeStep;
@@ -37,6 +61,7 @@ export default function BookingSteps({
           return (
             <div
               key={step.id}
+              data-active={isActive}
               onClick={() => onChangeStep(step.id)}
               className={`relative flex flex-1 h-full items-center justify-center cursor-pointer transition-all duration-200 ${
                 isActive
@@ -59,20 +84,21 @@ export default function BookingSteps({
               }}
             >
               <div
-                className={`flex items-center gap-1.5 ${index !== 0 ? "pl-4" : ""}`}
+                className={`flex items-center justify-center gap-1 md:gap-1.5 ${index !== 0 ? "pl-2 md:pl-4" : ""}`}
               >
-                <span className="text-[13px] font-medium whitespace-nowrap tracking-tight">
+                <span className="text-[10px] sm:text-xs md:text-[13px] font-medium whitespace-nowrap tracking-tight flex items-center">
                   {isCompleted ? (
                     <Check
-                      className="w-3.5 h-3.5 inline mr-1 text-emerald-600"
+                      className="w-3.5 h-3.5 inline text-emerald-600 mr-1"
                       strokeWidth={3}
                     />
                   ) : (
-                    `${step.id}. `
+                    <span>{step.id}. </span>
                   )}
-                  {step.name}
+                  <span className="ml-1">{step.name}</span>
                 </span>
               </div>
+
             </div>
           );
         })}

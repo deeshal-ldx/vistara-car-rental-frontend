@@ -28,6 +28,7 @@ const sidebarItems = [
     icon: ShieldCheck,
   },
   { name: "Promo Codes", href: "/admin/promos", icon: Tag },
+  { name: "Leads", href: "/admin/leads", icon: Users },
 ];
 
 export default function AdminLayout({

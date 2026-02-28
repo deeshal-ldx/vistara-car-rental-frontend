@@ -183,13 +183,13 @@ export default function AddOptions({
                 return (
                   <div
                     key={extra._id}
-                    className={`group flex items-center justify-between rounded-2xl border p-5 transition-all duration-200 ${
+                    className={`group flex flex-col sm:flex-row items-start sm:items-center justify-between rounded-2xl border p-5 gap-4 transition-all duration-200 ${
                       isSelected
                         ? "border-indigo-600 bg-indigo-50/30 ring-1 ring-indigo-600"
                         : "border-slate-100 bg-slate-50/50 hover:border-slate-300 hover:bg-white"
                     }`}
                   >
-                    <div className="flex-1 pr-4">
+                    <div className="flex-1 w-full sm:pr-4">
                       <div className="flex items-center gap-2">
                         <p className="font-bold text-slate-900">{extra.name}</p>
                         {isSelected && (
@@ -206,8 +206,8 @@ export default function AddOptions({
                       )}
                     </div>
 
-                    <div className="flex flex-col items-end gap-3 sm:flex-row sm:items-center">
-                      <div className="text-right">
+                    <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-3">
+                      <div className="text-left sm:text-right">
                         <p className="text-lg font-black text-slate-900">
                           Rs {extra.price.toFixed(2)}
                         </p>
@@ -216,7 +216,7 @@ export default function AddOptions({
                         </p>
                       </div>
 
-                      <div className="flex h-10 items-center gap-4 rounded-xl border border-slate-200 bg-white px-2 shadow-sm">
+                      <div className="flex h-10 items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-2 shadow-sm min-w-[120px]">
                         <button
                           type="button"
                           onClick={() => onExtraChange(extra._id, -1)}

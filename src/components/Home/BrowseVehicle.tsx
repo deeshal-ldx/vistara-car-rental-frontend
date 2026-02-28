@@ -36,7 +36,7 @@ export default function BrowseVehicle() {
 
   if (loading) {
     return (
-      <section className="py-24 ">
+      <section className="py-0 md:py-24 ">
         <div className="max-w-7xl mx-auto px-6 text-center">
           <p className="text-slate-500 font-medium animate-pulse">Loading vehicles...</p>
         </div>
@@ -45,7 +45,7 @@ export default function BrowseVehicle() {
   }
 
   return (
-    <section className="py-20  relative overflow-hidden">
+    <section className="py-0 md:py-20  relative overflow-hidden">
       <div className="max-w-7xl mx-auto p-6 bg-slate-100 rounded-md relative z-10">
         
         {/* Header Section */}

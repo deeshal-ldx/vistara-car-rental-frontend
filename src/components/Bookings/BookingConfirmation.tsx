@@ -76,8 +76,8 @@ export default function BookingConfirmation({
   };
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
-      <div className="space-y-6">
+    <div className="flex flex-col lg:grid lg:grid-cols-[1fr_380px] lg:gap-8 min-h-screen pb-20 lg:pb-0">
+      <div className="order-1 lg:col-start-1 lg:row-start-1 space-y-6 mb-8 lg:mb-0">
         {/* Success Message */}
         <div
           className={`rounded-3xl p-8 text-center md:text-left transition-all duration-500 ${isPaid ? "bg-indigo-600 text-white shadow-xl shadow-indigo-100" : "bg-emerald-50 border border-emerald-100"}`}
@@ -168,8 +168,10 @@ export default function BookingConfirmation({
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Payment Integration Section */}
+      {/* Payment Integration Section */}
+      <div className="order-3 lg:col-start-1 lg:row-start-2 space-y-6 mt-8 lg:mt-0">
         {booking.paymentMethod === "stripe" && !isPaid && (
           <div className="rounded-2xl border-2 border-indigo-600 bg-white p-6 shadow-xl shadow-indigo-100 animate-in zoom-in-95 duration-300">
             <div className="flex items-center gap-3 mb-6">
@@ -237,8 +239,8 @@ export default function BookingConfirmation({
         )}
       </div>
 
-      {/* Right Column - Final Review */}
-      <aside className="space-y-6">
+      {/* Right Column - Final Review (or Middle on Mobile) */}
+      <aside className="order-2 lg:col-start-2 lg:row-start-1 lg:row-span-2 space-y-6 mb-8 lg:mb-0">
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-6 flex items-center gap-2">
             <CarIcon className="w-4 h-4" /> Trip Summary

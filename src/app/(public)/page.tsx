@@ -112,38 +112,38 @@ export default function Home() {
 
     // 4. Age & Integration formatting
     params.set("driverAge", driverAge);
-    params.set("location", pickupLocation); // Alias for pickupLocation
+    params.set("location", pickupLocation); 
     params.set("startDate", `${startDateStr}T${pickupTime}:00`);
     params.set("endDate", `${endDateStr}T${returnTime}:00`);
 
-    // 5. Navigate
+
     router.push(`/booking?${params.toString()}`);
   };
 
   return (
     <main className="flex flex-col w-full">
-      <section className="relative h-[120vh] w-full overflow-hidden bg-slate-900">
+      <section className="relative min-h-[100svh] lg:h-[110vh] w-full overflow-hidden bg-slate-900 pb-20 lg:pb-0">
         <div className="absolute inset-0">
         <img
           src="https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&q=80&w=2000"
           className="h-full w-full object-cover opacity-60"
           alt="Car driving on a scenic road"
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-indigo-600/30 via-slate-900/80 to-slate-900/95" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#1a3626]/40 via-slate-900/80 to-slate-900/95" />
       </div>
 
-      <div className="relative min-h-screen flex items-center justify-center p-4">
+      <div className="relative min-h-[100svh] lg:min-h-screen flex items-center justify-center p-4 pt-24 lg:pt-0">
         <div className="w-full max-w-5xl">
-          <div className="text-center mb-10">
-            <h1 className="text-4xl md:text-5xl font-black text-white tracking-tight mb-4">
-              Find Your <span className="text-indigo-300">Next Adventure</span>
+          <div className="text-center mb-8 lg:mb-10">
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-white tracking-tight mb-4">
+              Find Your <span className="text-[#d59f54]">Next Adventure</span>
             </h1>
-            <p className="text-slate-200 font-medium">
+            <p className="text-slate-200 font-medium text-sm md:text-base px-4">
               The best rates for local and airport car rentals.
             </p>
           </div>
 
-          <div className="bg-white rounded-[2.5rem] shadow-2xl shadow-indigo-100/50 border border-slate-100 p-6">
+          <div className="bg-white rounded-[2rem] lg:rounded-[2.5rem] shadow-2xl shadow-indigo-100/50 border border-slate-100 p-5 lg:p-6 mx-2 lg:mx-0">
             <form onSubmit={handleSearch} className="space-y-6">
               {/* Row 1: Location Inputs */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -212,32 +212,36 @@ export default function Home() {
 
                 {/* Floating Calendar */}
                 {isCalendarOpen && (
-                  <div className="absolute top-[105%] left-0 z-[100] bg-white shadow-[0_20px_70px_rgba(0,0,0,0.15)] rounded-3xl border border-slate-200 p-2 overflow-hidden">
-                    <DateRange
-                      ranges={dateRange}
-                      onChange={(ranges: any) => {
-                        const selection = ranges.selection;
-                        if (!selection.startDate) return;
-                        const startDate = selection.startDate;
-                        const minEndDate = addDays(startDate, 3);
-                        const endDate =
-                          selection.endDate && selection.endDate > minEndDate
-                            ? selection.endDate
-                            : minEndDate;
-                        setDateRange([
-                          {
-                            ...selection,
-                            startDate,
-                            endDate,
-                          },
-                        ]);
-                      }}
-                      moveRangeOnFirstSelection={false}
-                      months={window.innerWidth > 768 ? 2 : 1}
-                      direction="horizontal"
-                      rangeColors={["#4f46e5"]}
-                      minDate={new Date()}
-                    />
+                  <div className="absolute top-[105%] left-1/2 -translate-x-1/2 lg:left-0 lg:translate-x-0 z-[100] bg-white shadow-[0_20px_70px_rgba(0,0,0,0.15)] rounded-3xl border border-slate-200 p-2 overflow-hidden w-[90vw] sm:w-[600px] lg:w-auto scale-90 sm:scale-100 transform origin-top">
+                    <div className="bg-white rounded-[2rem] shadow-2xl overflow-hidden border border-slate-100 scale-90 sm:scale-100 transform origin-top">
+                      <DateRange
+                        ranges={dateRange}
+                        onChange={(ranges: any) => {
+                          const selection = ranges.selection;
+                          if (!selection.startDate) return;
+                          const startDate = selection.startDate;
+                          const minEndDate = addDays(startDate, 3);
+                          const endDate =
+                            selection.endDate && selection.endDate > minEndDate
+                              ? selection.endDate
+                              : minEndDate;
+                          setDateRange([
+                            {
+                              ...selection,
+                              startDate,
+                              endDate,
+                            },
+                          ]);
+                        }}
+                        moveRangeOnFirstSelection={false}
+                        months={2}
+                        direction="horizontal"
+                        rangeColors={["#1a3626"]}
+                        minDate={new Date()}
+                        className="font-sans border-none"
+                        showDateDisplay={false}
+                      />
+                    </div>
                     <div className="p-4 bg-slate-50 flex justify-end rounded-b-3xl">
                       <button
                         type="button"
@@ -298,11 +302,13 @@ export default function Home() {
                   ))}
                 </div>
 
+                {/* Row 4: Search Button */}
                 <button
                   type="submit"
-                  className="lg:flex-[0.8] bg-slate-900 text-white px-10 py-4 rounded-2xl font-black text-xs tracking-[0.1em] flex items-center justify-center gap-3 hover:bg-indigo-600 transition-all duration-300 shadow-lg active:scale-95"
+                  className="lg:flex-[0.8] w-full h-14 md:h-20 bg-[#1a3626] hover:bg-[#000] text-white px-8 rounded-2xl font-black text-xs md:text-sm tracking-[0.2em] uppercase transition-all duration-300 shadow-xl flex items-center justify-center gap-3 active:scale-[0.98]"
                 >
-                  SEARCH NOW <Search className="w-5 h-5" />
+                  <Search className="w-4 h-4 md:w-5 md:h-5" />
+                  Find Your Car
                 </button>
               </div>
             </form>
@@ -314,7 +320,7 @@ export default function Home() {
       <AboutUs />
       <BrowseVehicle />
       <Testimonials />
-      {/* <ContactSection /> */}
+      <ContactSection />
     </main>
   );
 }

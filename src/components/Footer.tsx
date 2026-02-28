@@ -64,7 +64,7 @@ export default function Footer() {
             Our mission is to provide seamless car rental experiences that empower our customers to explore and enhance
             every single trip to the fullest with the most spectacular luxury car rental for the most affordable prices
           </p>
-          <div className="flex gap-4">
+          <div className="flex gap-4 mt-14 md:mt-2">
             <Link
               href="#"
               className="bg-white text-black p-2 rounded hover:bg-gray-200 transition-colors"
@@ -129,6 +129,9 @@ export default function Footer() {
           <div className="hidden md:block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-px h-6 bg-white/20"></div>
 
           <div className="flex items-center gap-6">
+            <Link href="/contact" className="text-xs text-gray-400 hover:text-white transition-colors">
+              Contact Us
+            </Link>
             <Link href="#" className="text-xs text-gray-400 hover:text-white transition-colors">
               Terms of Use
             </Link>
