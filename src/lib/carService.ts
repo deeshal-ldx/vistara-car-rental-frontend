@@ -169,6 +169,13 @@ export const updateCar = async (id: string, payload: Partial<SaveCarPayload>) =>
   return res.data;
 };
 
+export const fetchLocations = async (): Promise<string[]> => {
+  const res = await apiClient.get<{ success: boolean; data: string[] }>(
+    "/cars/locations"
+  );
+  return res.data.data;
+};
+
 export const deleteCar = async (id: string) => {
   const res = await apiClient.delete<{ message: string }>(`/cars/${id}`);
   return res.data;

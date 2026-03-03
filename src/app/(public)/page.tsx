@@ -14,6 +14,7 @@ import {
   User,
 } from "lucide-react";
 
+import { fetchLocations } from "@/lib/carService";
 import AboutUs from "@/components/Home/AboutUs";
 import BrowseVehicle from "@/components/Home/BrowseVehicle";
 import Testimonials from "@/components/Home/Testimonials";
@@ -27,12 +28,22 @@ export default function Home() {
   const calendarRef = useRef<HTMLDivElement>(null);
 
   // --- States ---
+  const [locations, setLocations] = useState<string[]>([]);
   const [pickupLocation, setPickupLocation] = useState("");
   const [dropoffLocation, setDropoffLocation] = useState("");
+  const [filteredPickupLocations, setFilteredPickupLocations] = useState<string[]>([]);
+  const [filteredDropoffLocations, setFilteredDropoffLocations] = useState<string[]>([]);
+  const [showPickupDropdown, setShowPickupDropdown] = useState(false);
+  const [showDropoffDropdown, setShowDropoffDropdown] = useState(false);
+  
   const [driverAge, setDriverAge] = useState<"18-29" | "30-69" | "70+">(
     "30-69",
   );
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+
+  // Refs for closing dropdowns on outside click
+  const pickupRef = useRef<HTMLDivElement>(null);
+  const dropoffRef = useRef<HTMLDivElement>(null);
 
   const [dateRange, setDateRange] = useState([
     {
@@ -57,17 +68,61 @@ export default function Home() {
 
   // --- Helpers ---
   useEffect(() => {
+    const loadLocations = async () => {
+      try {
+        const data = await fetchLocations();
+        setLocations(data);
+      } catch (err) {
+        console.error("Failed to load locations", err);
+      }
+    };
+    loadLocations();
+  }, []);
+
+  useEffect(() => {
     const handler = (e: MouseEvent) => {
-      if (
-        calendarRef.current &&
-        !calendarRef.current.contains(e.target as Node)
-      ) {
+      const target = e.target as Node;
+      if (calendarRef.current && !calendarRef.current.contains(target)) {
         setIsCalendarOpen(false);
+      }
+      if (pickupRef.current && !pickupRef.current.contains(target)) {
+        setShowPickupDropdown(false);
+      }
+      if (dropoffRef.current && !dropoffRef.current.contains(target)) {
+        setShowDropoffDropdown(false);
       }
     };
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
   }, []);
+
+  const handlePickupSearch = (val: string) => {
+    setPickupLocation(val);
+    if (val.trim()) {
+      const filtered = locations.filter(loc => 
+        loc.toLowerCase().includes(val.toLowerCase())
+      );
+      setFilteredPickupLocations(filtered);
+      setShowPickupDropdown(true);
+    } else {
+      setFilteredPickupLocations([]);
+      setShowPickupDropdown(false);
+    }
+  };
+
+  const handleDropoffSearch = (val: string) => {
+    setDropoffLocation(val);
+    if (val.trim()) {
+      const filtered = locations.filter(loc => 
+        loc.toLowerCase().includes(val.toLowerCase())
+      );
+      setFilteredDropoffLocations(filtered);
+      setShowDropoffDropdown(true);
+    } else {
+      setFilteredDropoffLocations([]);
+      setShowDropoffDropdown(false);
+    }
+  };
 
   // --- The Navigation Logic ---
   const handleSearch = (event: FormEvent) => {
@@ -147,30 +202,70 @@ export default function Home() {
             <form onSubmit={handleSearch} className="space-y-6">
               {/* Row 1: Location Inputs */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-4 bg-slate-50 rounded-2xl border border-transparent focus-within:border-indigo-500 transition-all">
-                  <label className="text-[10px] font-black text-slate-400 uppercase mb-1 flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-indigo-500" /> Pickup
-                    Location
-                  </label>
-                  <input
-                    required
-                    className="w-full bg-transparent font-bold text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-300"
-                    placeholder="City, Airport or Hotel"
-                    value={pickupLocation}
-                    onChange={(e) => setPickupLocation(e.target.value)}
-                  />
+                <div className="relative" ref={pickupRef}>
+                  <div className="p-4 bg-slate-50 rounded-2xl border border-transparent focus-within:border-indigo-500 transition-all">
+                    <label className="text-[10px] font-black text-slate-400 uppercase mb-1 flex items-center gap-2">
+                      <MapPin className="w-4 h-4 text-indigo-500" /> Pickup
+                      Location
+                    </label>
+                    <input
+                      required
+                      className="w-full bg-transparent font-bold text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-300"
+                      placeholder="City, Airport or Hotel"
+                      value={pickupLocation}
+                      onChange={(e) => handlePickupSearch(e.target.value)}
+                      onFocus={() => pickupLocation && setShowPickupDropdown(true)}
+                    />
+                  </div>
+                  {showPickupDropdown && filteredPickupLocations.length > 0 && (
+                    <div className="absolute top-[105%] left-0 right-0 z-[110] bg-white shadow-2xl rounded-2xl border border-slate-100 overflow-hidden max-h-60 overflow-y-auto">
+                      {filteredPickupLocations.map((loc, idx) => (
+                        <div
+                          key={idx}
+                          className="p-4 hover:bg-slate-50 cursor-pointer text-sm font-bold text-slate-700 flex items-center gap-3 transition-colors border-b border-slate-50 last:border-0"
+                          onClick={() => {
+                            setPickupLocation(loc);
+                            setShowPickupDropdown(false);
+                          }}
+                        >
+                          <MapPin className="w-4 h-4 text-indigo-400" />
+                          {loc}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
-                <div className="p-4 bg-slate-50 rounded-2xl border border-transparent focus-within:border-indigo-500 transition-all">
-                  <label className="text-[10px] font-black text-slate-400 uppercase mb-1 flex items-center gap-2">
-                    <ArrowRight className="w-4 h-4 text-slate-400" /> Drop-off
-                    
-                  </label>
-                  <input
-                    className="w-full bg-transparent font-bold text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-300"
-                    placeholder="Same as pickup"
-                    value={dropoffLocation}
-                    onChange={(e) => setDropoffLocation(e.target.value)}
-                  />
+
+                <div className="relative" ref={dropoffRef}>
+                  <div className="p-4 bg-slate-50 rounded-2xl border border-transparent focus-within:border-indigo-500 transition-all">
+                    <label className="text-[10px] font-black text-slate-400 uppercase mb-1 flex items-center gap-2">
+                      <ArrowRight className="w-4 h-4 text-slate-400" /> Drop-off
+                    </label>
+                    <input
+                      className="w-full bg-transparent font-bold text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-300"
+                      placeholder="Drop-off Location"
+                      value={dropoffLocation}
+                      onChange={(e) => handleDropoffSearch(e.target.value)}
+                      onFocus={() => dropoffLocation && setShowDropoffDropdown(true)}
+                    />
+                  </div>
+                  {showDropoffDropdown && filteredDropoffLocations.length > 0 && (
+                    <div className="absolute top-[105%] left-0 right-0 z-[110] bg-white shadow-2xl rounded-2xl border border-slate-100 overflow-hidden max-h-60 overflow-y-auto">
+                      {filteredDropoffLocations.map((loc, idx) => (
+                        <div
+                          key={idx}
+                          className="p-4 hover:bg-slate-50 cursor-pointer text-sm font-bold text-slate-700 flex items-center gap-3 transition-colors border-b border-slate-50 last:border-0"
+                          onClick={() => {
+                            setDropoffLocation(loc);
+                            setShowDropoffDropdown(false);
+                          }}
+                        >
+                          <MapPin className="w-4 h-4 text-indigo-400" />
+                          {loc}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 

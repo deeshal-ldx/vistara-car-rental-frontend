@@ -14,6 +14,7 @@ import {
   ChevronRight,
   Menu,
   X,
+  MapPin,
 } from "lucide-react";
 import { logout } from "@/lib/authService";
 import { cn } from "@/lib/utils";
@@ -28,6 +29,7 @@ const sidebarItems = [
     icon: ShieldCheck,
   },
   { name: "Promo Codes", href: "/admin/promos", icon: Tag },
+  { name: "Locations", href: "/admin/locations", icon: MapPin },
   { name: "Leads", href: "/admin/leads", icon: Users },
 ];
 
