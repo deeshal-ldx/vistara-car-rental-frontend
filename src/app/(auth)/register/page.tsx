@@ -39,11 +39,11 @@ export default function RegisterPage() {
   return (
     <div className="relative w-full max-w-md animate-in fade-in zoom-in duration-500">
       {/* Brand/Header */}
-      <div className="mb-8 text-center md:text-left">
-        <h1 className="text-3xl font-black text-slate-900 tracking-tight text-center md:text-left text-[#1a3626] uppercase">
+      <div className="mb-8 text-center">
+        <h1 className="text-3xl font-black text-slate-900 tracking-tight text-center text-[#1a3626] uppercase">
           Create Account
         </h1>
-        <p className="mt-2 text-sm font-medium text-slate-500 text-center md:text-left">
+        <p className="mt-2 text-sm font-medium text-slate-500 text-center">
           Join Vistara and start your island journey today.
         </p>
       </div>

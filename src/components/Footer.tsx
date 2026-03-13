@@ -55,9 +55,9 @@ export default function Footer() {
         <div className="flex flex-col gap-8">
           <Link href="/" className="inline-block">
             <img
-              src="https://vistaracarrentalmauritius.com/wp-content/uploads/2026/01/hifive-logo-1.svg"
+              src="/vistara-logo.svg"
               alt="Vistara Car Rental"
-              className="h-12 w-auto "
+              className="h-16 w-auto "
             />
           </Link>
           <p className="text-sm text-gray-400 leading-relaxed max-w-md">

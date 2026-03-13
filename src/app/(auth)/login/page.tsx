@@ -42,7 +42,7 @@ export default function LoginPage() {
   return (
     <div className="relative w-full max-w-md animate-in fade-in zoom-in duration-500">
       {/* Brand/Header */}
-      <div className="mb-8 text-center md:text-left">
+      <div className="mb-8 text-center">
         <h1 className="text-3xl font-black text-slate-900 tracking-tight text-[#1a3626] uppercase">
           Welcome Back
         </h1>

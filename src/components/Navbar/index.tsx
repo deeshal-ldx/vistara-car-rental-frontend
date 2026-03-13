@@ -49,9 +49,9 @@ export default function Navbar() {
           <Link href="/" className="group flex items-center gap-2 outline-none">
             <div className="relative overflow-hidden rounded-xl transition-transform duration-300 group-hover:scale-110">
               <img
-                src="https://vistaracarrentalmauritius.com/wp-content/uploads/2026/01/hifive-logo-1.svg"
+                src="/vistara-logo.svg"
                 alt="Vistara Logo"
-                className="h-9 w-auto"
+                className="h-16 w-auto"
               />
             </div>
           </Link>

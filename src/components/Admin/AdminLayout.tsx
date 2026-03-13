@@ -51,7 +51,7 @@ export default function AdminLayout({
       <div className="p-6 border-b border-slate-200 flex items-center justify-between">
         <Link href="/admin/dashboard" className="flex items-center gap-2">
           <img
-            src="https://vistaracarrentalmauritius.com/wp-content/uploads/2026/01/hifive-logo-1.svg"
+            src="/vistara-logo.svg"
             alt="Logo"
             className="h-12"
           />

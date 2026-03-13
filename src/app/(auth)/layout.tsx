@@ -13,9 +13,9 @@ export default function AuthLayout({
       <div className="pt-12 pb-4 flex justify-center">
         <Link href="/" className="group transition-transform duration-300 hover:scale-105">
           <img
-            src="https://vistaracarrentalmauritius.com/wp-content/uploads/2026/01/hifive-logo-1.svg"
+            src="/vistara-logo.svg"
             alt="Vistara Logo"
-            className="h-12 w-auto"
+            className="h-16 w-auto"
           />
         </Link>
       </div>
