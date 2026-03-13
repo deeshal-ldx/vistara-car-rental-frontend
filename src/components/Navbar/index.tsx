@@ -149,9 +149,9 @@ export default function Navbar() {
           <div className="absolute right-0 top-0 h-full w-[280px] bg-white p-8 shadow-2xl animate-in slide-in-from-right duration-300">
              <div className="flex items-center justify-between mb-10">
                <img
-                  src="https://vistaracarrentalmauritius.com/wp-content/uploads/2026/01/hifive-logo-1.svg"
+                  src="/vistara-logo.svg"
                   alt="Vistara"
-                  className="h-8 w-auto"
+                  className="h-10 w-auto"
                 />
                 <button onClick={() => setIsMobileMenuOpen(false)} className="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-50 text-slate-400 font-bold">✕</button>
              </div>

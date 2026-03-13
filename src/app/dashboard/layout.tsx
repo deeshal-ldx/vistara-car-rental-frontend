@@ -56,7 +56,7 @@ export default function DashboardLayout({
     <div className="flex flex-col h-full bg-white">
       <div className="h-20 flex items-center justify-between px-8 border-b border-slate-50">
         <Link href="/" className="flex items-center gap-2 group">
-          <img src="https://vistaracarrentalmauritius.com/wp-content/uploads/2026/01/hifive-logo-1.svg" alt="logo" className="h-16 w-100 object-contain "/>
+          <img src="/vistara-logo.svg" alt="logo" className="h-16 w-100 object-contain "/>
         </Link>
         <button 
           onClick={() => setIsMobileMenuOpen(false)}
