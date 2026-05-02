@@ -19,7 +19,10 @@ import {
 
 interface CarFormProps {
   initialData?: Car;
-  onSubmit: (data: SaveCarPayload) => Promise<void>;
+  onSubmit: (
+    data: SaveCarPayload,
+    uploads: { featuredFile: File | null; imageFiles: File[] },
+  ) => Promise<void>;
   loading?: boolean;
 }
 
@@ -60,6 +63,8 @@ export default function CarForm({
     pickUpFee: 0,
     dropOffFee: 0,
   });
+  const [featuredFile, setFeaturedFile] = useState<File | null>(null);
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
 
   const handleChange = (
     e: React.ChangeEvent<
@@ -173,7 +178,7 @@ export default function CarForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await onSubmit(formData);
+    await onSubmit(formData, { featuredFile, imageFiles });
   };
 
   return (
@@ -393,9 +398,24 @@ export default function CarForm({
                   value={formData.featuredImage}
                   onChange={handleChange}
                   placeholder="https://..."
-                  required
                   className="rounded-xl border-slate-100 bg-slate-50 h-11"
                 />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">
+                  Featured Image Upload
+                </label>
+                <Input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => setFeaturedFile(e.target.files?.[0] || null)}
+                  className="rounded-xl border-slate-100 bg-slate-50 h-11 file:mr-4 file:rounded-lg file:border-0 file:bg-white file:px-4 file:py-2 file:text-xs file:font-bold"
+                />
+                {featuredFile && (
+                  <div className="text-[10px] font-bold text-slate-500">
+                    Selected: {featuredFile.name}
+                  </div>
+                )}
               </div>
 
               <div className="space-y-1.5">
@@ -438,6 +458,25 @@ export default function CarForm({
                     </div>
                   ))}
                 </div>
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">
+                  Upload Other Images
+                </label>
+                <Input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={(e) =>
+                    setImageFiles(Array.from(e.target.files || []))
+                  }
+                  className="rounded-xl border-slate-100 bg-slate-50 h-11 file:mr-4 file:rounded-lg file:border-0 file:bg-white file:px-4 file:py-2 file:text-xs file:font-bold"
+                />
+                {imageFiles.length > 0 && (
+                  <div className="text-[10px] font-bold text-slate-500">
+                    Selected: {imageFiles.length} file(s)
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -592,7 +631,9 @@ export default function CarForm({
                           Pickup Fee
                         </label>
                         <div className="relative">
-                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400">Rs</span>
+                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400">
+                            Rs
+                          </span>
                           <Input
                             type="number"
                             value={loc.pickUpFee}
@@ -610,7 +651,9 @@ export default function CarForm({
                           Dropoff Fee
                         </label>
                         <div className="relative">
-                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400">Rs</span>
+                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400">
+                            Rs
+                          </span>
                           <Input
                             type="number"
                             value={loc.dropOffFee}

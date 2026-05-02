@@ -1,5 +1,17 @@
 import { apiClient } from "./apiClient";
 
+const normalizeUploadsUrl = (url: string) => {
+  const idx = url.indexOf("/uploads/");
+  if (idx === -1) return url;
+  return url.slice(idx);
+};
+
+const normalizeCar = (car: Car): Car => ({
+  ...car,
+  featuredImage: car.featuredImage ? normalizeUploadsUrl(car.featuredImage) : "",
+  images: (car.images || []).map(normalizeUploadsUrl),
+});
+
 export type CarSpecs = {
   seats: number;
   transmission: "Automatic" | "Manual";
@@ -104,7 +116,7 @@ export const fetchCars = async (filters?: any): Promise<Car[]> => {
     params,
   });
 
-  return res.data.data;
+  return res.data.data.map(normalizeCar);
 };
 
 export const fetchAdminCars = async (filters?: {
@@ -126,12 +138,15 @@ export const fetchAdminCars = async (filters?: {
     params,
   });
 
-  return res.data;
+  return {
+    ...res.data,
+    data: res.data.data.map(normalizeCar),
+  };
 };
 
 export const fetchCarById = async (id: string): Promise<Car> => {
   const res = await apiClient.get<Car>(`/cars/${id}`);
-  return res.data;
+  return normalizeCar(res.data);
 };
 
 export type SaveCarPayload = {
@@ -161,12 +176,12 @@ export type SaveCarPayload = {
 
 export const createCar = async (payload: SaveCarPayload) => {
   const res = await apiClient.post<Car>("/cars", payload);
-  return res.data;
+  return normalizeCar(res.data);
 };
 
 export const updateCar = async (id: string, payload: Partial<SaveCarPayload>) => {
   const res = await apiClient.put<Car>(`/cars/${id}`, payload);
-  return res.data;
+  return normalizeCar(res.data);
 };
 
 export const fetchLocations = async (): Promise<string[]> => {
@@ -181,3 +196,26 @@ export const deleteCar = async (id: string) => {
   return res.data;
 };
 
+export const uploadCarImages = async (id: string, files: File[]): Promise<Car> => {
+  const formData = new FormData();
+  files.forEach((file) => formData.append("images", file));
+
+  const res = await apiClient.post<{ success: boolean; data: Car }>(
+    `/cars/${id}/images`,
+    formData,
+  );
+
+  return normalizeCar(res.data.data);
+};
+
+export const uploadCarFeaturedImage = async (id: string, file: File): Promise<Car> => {
+  const formData = new FormData();
+  formData.append("image", file);
+
+  const res = await apiClient.post<{ success: boolean; data: Car }>(
+    `/cars/${id}/featured-image`,
+    formData,
+  );
+
+  return normalizeCar(res.data.data);
+};

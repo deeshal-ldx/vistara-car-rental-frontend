@@ -3,17 +3,31 @@
 import React, { useState } from "react";
 import AdminLayout from "@/components/Admin/AdminLayout";
 import CarForm from "@/components/Admin/CarForm";
-import { createCar, SaveCarPayload } from "@/lib/carService";
+import {
+  createCar,
+  SaveCarPayload,
+  uploadCarFeaturedImage,
+  uploadCarImages,
+} from "@/lib/carService";
 import { useRouter } from "next/navigation";
 
 export default function AddCarPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (data: SaveCarPayload) => {
+  const handleSubmit = async (
+    data: SaveCarPayload,
+    uploads: { featuredFile: File | null; imageFiles: File[] },
+  ) => {
     setLoading(true);
     try {
-      await createCar(data);
+      const created = await createCar(data);
+      if (uploads.featuredFile) {
+        await uploadCarFeaturedImage(created._id, uploads.featuredFile);
+      }
+      if (uploads.imageFiles.length > 0) {
+        await uploadCarImages(created._id, uploads.imageFiles);
+      }
       router.push("/admin/cars");
     } catch (error) {
       console.error("Failed to create car", error);

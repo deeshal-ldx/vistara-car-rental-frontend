@@ -3,7 +3,14 @@
 import React, { useEffect, useState, use } from "react";
 import AdminLayout from "@/components/Admin/AdminLayout";
 import CarForm from "@/components/Admin/CarForm";
-import { fetchCarById, updateCar, SaveCarPayload, Car } from "@/lib/carService";
+import {
+  fetchCarById,
+  updateCar,
+  SaveCarPayload,
+  Car,
+  uploadCarFeaturedImage,
+  uploadCarImages,
+} from "@/lib/carService";
 import { useRouter } from "next/navigation";
 
 interface EditCarPageProps {
@@ -32,10 +39,19 @@ export default function EditCarPage({ params }: EditCarPageProps) {
     loadCar();
   }, [id]);
 
-  const handleSubmit = async (data: SaveCarPayload) => {
+  const handleSubmit = async (
+    data: SaveCarPayload,
+    uploads: { featuredFile: File | null; imageFiles: File[] },
+  ) => {
     setLoading(true);
     try {
-      await updateCar(id, data);
+      const updated = await updateCar(id, data);
+      if (uploads.featuredFile) {
+        await uploadCarFeaturedImage(updated._id, uploads.featuredFile);
+      }
+      if (uploads.imageFiles.length > 0) {
+        await uploadCarImages(updated._id, uploads.imageFiles);
+      }
       router.push("/admin/cars");
     } catch (error) {
       console.error("Failed to update car", error);
