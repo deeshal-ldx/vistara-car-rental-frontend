@@ -11,8 +11,8 @@ import {
   CreateBookingPayload,
 } from "@/lib/bookingService";
 import {
-  createPaymentIntent,
-  CreatePaymentIntentResponse,
+  createMobiPaidPayment,
+  CreateMobiPaidPaymentResponse,
 } from "@/lib/paymentService";
 import { applyPromoCode, ApplyPromoResponse } from "@/lib/promoService";
 import { ExtraService, fetchExtraServices } from "@/lib/extrasService";
@@ -110,7 +110,7 @@ export default function BookingResultsContent() {
   } | null>(null);
   const [booking, setBooking] = useState<BookingDetails | null>(null);
   const [paymentIntent, setPaymentIntent] =
-    useState<CreatePaymentIntentResponse | null>(null);
+    useState<CreateMobiPaidPaymentResponse | null>(null);
 
   // --- Handle direct car selection ---
   useEffect(() => {
@@ -135,7 +135,7 @@ export default function BookingResultsContent() {
     "18-29" | "30-69" | "70+"
   >("30-69");
   const [driverCountry, setDriverCountry] = useState("");
-  const [paymentMode, setPaymentMode] = useState<"stripe" | "cash">("stripe");
+  const [paymentMode, setPaymentMode] = useState<"mobipaid" | "cash">("mobipaid");
   const [bookingError, setBookingError] = useState<string | null>(null);
 
   const extrasQuery = useQuery<ExtraService[]>({
@@ -209,7 +209,7 @@ export default function BookingResultsContent() {
     mutationFn: (payload: CreateBookingPayload) => createBooking(payload),
   });
   const paymentIntentMutation = useMutation({
-    mutationFn: createPaymentIntent,
+    mutationFn: createMobiPaidPayment,
   });
 
   const { mutateAsync: applyPromo } = useMutation({
@@ -279,7 +279,7 @@ export default function BookingResultsContent() {
       carId: selectedCar._id,
       startDate: startDateParam,
       endDate: endDateParam,
-      paymentMethod: paymentMode === "stripe" ? "stripe" : "cash",
+      paymentMethod: paymentMode === "mobipaid" ? "mobipaid" : "cash",
       driverDetails,
       pickupLocation: pickupLocation || "",
       dropoffLocation: effectiveDropoffLocation,
@@ -300,10 +300,9 @@ export default function BookingResultsContent() {
     try {
       const createdBooking = await bookingMutation.mutateAsync(payload);
       setBooking(createdBooking);
-      if (paymentMode === "stripe") {
+      if (paymentMode === "mobipaid") {
         const intent = await paymentIntentMutation.mutateAsync({
           bookingId: createdBooking._id,
-          amount: createdBooking.totalPrice,
         });
         setPaymentIntent(intent);
       } else {
@@ -502,7 +501,6 @@ export default function BookingResultsContent() {
               {activeStep === 4 && booking && (
                 <BookingConfirmation
                   booking={booking}
-                  paymentIntent={paymentIntent}
                   selectedCar={selectedCar}
                   pickupLocation={pickupLocation}
                   dropoffLocation={dropoffLocation}

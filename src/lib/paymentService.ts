@@ -2,7 +2,7 @@ import { apiClient } from "./apiClient";
 
 export type TransactionStatus = "pending" | "success" | "failed";
 
-export type TransactionPaymentMethod = "stripe" | "manual" | "cash";
+export type TransactionPaymentMethod = "mobipaid" | "manual" | "cash";
 
 export type Transaction = {
   _id: string;
@@ -21,13 +21,13 @@ export type Transaction = {
   updatedAt: string;
 };
 
-export type CreatePaymentIntentPayload = {
+export type CreateMobiPaidPaymentPayload = {
   bookingId: string;
-  amount: number;
 };
 
-export type CreatePaymentIntentResponse = {
-  clientSecret: string | null;
+export type CreateMobiPaidPaymentResponse = {
+  paymentUrl: string;
+  qrCodeLink?: string;
   transactionId: string;
 };
 
@@ -39,10 +39,10 @@ export type RecordPaymentPayload = {
   proofImage?: string;
 };
 
-export const createPaymentIntent = async (
-  payload: CreatePaymentIntentPayload
+export const createMobiPaidPayment = async (
+  payload: CreateMobiPaidPaymentPayload
 ) => {
-  const res = await apiClient.post<CreatePaymentIntentResponse>(
+  const res = await apiClient.post<CreateMobiPaidPaymentResponse>(
     "/payments/create-intent",
     payload
   );
@@ -66,14 +66,6 @@ export const updateTransactionStatus = async (
   const res = await apiClient.put<Transaction>(`/payments/${id}/status`, {
     status,
   });
-  return res.data;
-};
-
-export const confirmPayment = async (payload: {
-  bookingId: string;
-  paymentIntentId: string;
-}) => {
-  const res = await apiClient.post("/payments/confirm", payload);
   return res.data;
 };
 

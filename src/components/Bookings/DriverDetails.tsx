@@ -46,8 +46,8 @@ type DriverDetailsProps = {
   setDriverAgeGroup: (val: "18-29" | "30-69" | "70+") => void;
   driverCountry: string;
   setDriverCountry: (val: string) => void;
-  paymentMode: "stripe" | "cash";
-  setPaymentMode: (val: "stripe" | "cash") => void;
+  paymentMode: "mobipaid" | "cash";
+  setPaymentMode: (val: "mobipaid" | "cash") => void;
   bookingError: string | null;
   appliedPromo: { code: string; discountAmount: number } | null;
   subtotal: number;
@@ -429,22 +429,22 @@ export default function DriverDetails({
             </h3>
             <div className="grid gap-4 md:grid-cols-2">
               <div
-                onClick={() => setPaymentMode("stripe")}
+                onClick={() => setPaymentMode("mobipaid")}
                 className={`relative cursor-pointer rounded-2xl border-2 p-4 transition-all ${
-                  paymentMode === "stripe"
+                  paymentMode === "mobipaid"
                     ? "border-indigo-600 bg-indigo-50/50"
                     : "border-slate-100 bg-slate-50 hover:border-slate-300"
                 }`}
               >
                 <div className="flex justify-between items-start">
                   <div>
-                    <p className="font-bold text-slate-900">Pay Now</p>
+                    <p className="font-bold text-slate-900">Pay via MobiPaid</p>
                     <p className="text-[10px] font-medium text-slate-500">
                       Secure Online Payment
                     </p>
                   </div>
                   <Lock
-                    className={`w-4 h-4 ${paymentMode === "stripe" ? "text-indigo-600" : "text-slate-400"}`}
+                    className={`w-4 h-4 ${paymentMode === "mobipaid" ? "text-indigo-600" : "text-slate-400"}`}
                   />
                 </div>
               </div>

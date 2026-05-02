@@ -110,8 +110,8 @@ export default function Footer() {
                   Pay
                 </div>
               </div>
-              <div className="bg-white px-3 py-1.5 rounded text-[#635BFF] font-bold text-xs h-8 flex items-center">
-                stripe
+              <div className="bg-white px-3 py-1.5 rounded text-indigo-600 font-bold text-xs h-8 flex items-center">
+                MobiPaid
               </div>
             </div>
           </div>

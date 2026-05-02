@@ -206,19 +206,19 @@ export default function BookingForm({ initialData, onSubmit, loading }: BookingF
                    </div>
                 </div>
 
-                <div className="space-y-1.5">
-                   <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">Payment Method</label>
-                   <select 
-                     name="paymentMethod" 
-                     value={formData.paymentMethod} 
-                     onChange={handleChange} 
-                     className="w-full flex h-11 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-sm outline-none transition-all focus:bg-white"
-                   >
-                      <option value="manual">Manual / Bank Transfer</option>
-                      <option value="cash">Cash on Delivery</option>
-                      <option value="stripe">Online (Stripe)</option>
-                   </select>
-                </div>
+                 <div className="space-y-1.5">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">Payment Method</label>
+                    <select 
+                      name="paymentMethod" 
+                      value={formData.paymentMethod} 
+                      onChange={handleChange} 
+                      className="w-full flex h-11 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-sm outline-none transition-all focus:bg-white"
+                    >
+                       <option value="manual">Manual / Bank Transfer</option>
+                       <option value="cash">Cash on Delivery</option>
+                       <option value="mobipaid">Online (MobiPaid)</option>
+                    </select>
+                 </div>
              </CardContent>
           </Card>
         </div>

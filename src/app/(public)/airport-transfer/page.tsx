@@ -10,8 +10,8 @@ import {
   CreateBookingPayload,
 } from "@/lib/bookingService";
 import {
-  createPaymentIntent,
-  CreatePaymentIntentResponse,
+  createMobiPaidPayment,
+  CreateMobiPaidPaymentResponse,
 } from "@/lib/paymentService";
 import { ExtraService, fetchExtraServices } from "@/lib/extrasService";
 import {
@@ -56,7 +56,7 @@ export default function AirportTransferPage() {
   const [additionalInfo, setAdditionalInfo] = useState("");
 
   const [booking, setBooking] = useState<BookingDetails | null>(null);
-  const [paymentIntent, setPaymentIntent] = useState<CreatePaymentIntentResponse | null>(null);
+  const [paymentIntent, setPaymentIntent] = useState<CreateMobiPaidPaymentResponse | null>(null);
   const [bookingError, setBookingError] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [showSignUpModal, setShowSignUpModal] = useState(false);
@@ -80,7 +80,7 @@ export default function AirportTransferPage() {
     mutationFn: (payload: CreateBookingPayload) => createBooking(payload),
   });
   const paymentIntentMutation = useMutation({
-    mutationFn: createPaymentIntent,
+    mutationFn: createMobiPaidPayment,
   });
 
   // Handlers
@@ -121,7 +121,7 @@ export default function AirportTransferPage() {
       carId: car._id,
       startDate: `${startDate}T${pickupTime}:00`,
       endDate: transferType === "two_way" ? (returnDate ? `${returnDate}T${returnTime}:00` : `${startDate}T${pickupTime}:00`) : `${startDate}T${pickupTime}:00`,
-      paymentMethod: "stripe",
+      paymentMethod: "mobipaid",
       driverDetails,
       pickupLocation,
       dropoffLocation,
@@ -147,7 +147,6 @@ export default function AirportTransferPage() {
       
       const intent = await paymentIntentMutation.mutateAsync({
         bookingId: createdBooking._id,
-        amount: createdBooking.totalPrice,
       });
       setPaymentIntent(intent);
       
@@ -261,7 +260,6 @@ export default function AirportTransferPage() {
               {activeStep === 2 && booking && (
                 <BookingConfirmation
                   booking={booking}
-                  paymentIntent={paymentIntent}
                   selectedCar={selectedCar}
                   pickupLocation={pickupLocation}
                   dropoffLocation={dropoffLocation}

@@ -19,7 +19,7 @@ export type CreateBookingPayload = {
   carId: string;
   startDate: string;
   endDate: string;
-  paymentMethod: "stripe" | "manual" | "cash";
+  paymentMethod: "mobipaid" | "manual" | "cash";
   driverDetails: BookingDriverDetails;
   pickupLocation: string;
   dropoffLocation: string;
@@ -68,7 +68,7 @@ export type BookingSummary = {
   startDate: string;
   endDate: string;
   totalPrice: number;
-  paymentMethod: "stripe" | "manual" | "cash";
+  paymentMethod: "mobipaid" | "manual" | "cash";
   paymentStatus: PaymentStatus;
   status: BookingStatus;
   pickupLocation?: string;

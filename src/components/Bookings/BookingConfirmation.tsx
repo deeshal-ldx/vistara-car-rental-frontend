@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import type { Car } from "../../lib/carService";
 import type { BookingDetails } from "../../lib/bookingService";
-import type { CreatePaymentIntentResponse } from "../../lib/paymentService";
 import {
   CheckCircle2,
   Receipt,
@@ -17,17 +16,10 @@ import {
   Car as CarIcon,
   PartyPopper,
 } from "lucide-react";
-import { loadStripe } from "@stripe/stripe-js";
-import { Elements } from "@stripe/react-stripe-js";
-import StripePaymentForm from "./StripePaymentForm";
-
-const stripePromise = loadStripe(
-  process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || "pk_test_placeholder",
-);
+import MobiPaidPaymentForm from "./MobiPaidPaymentForm";
 
 type BookingConfirmationProps = {
   booking: BookingDetails;
-  paymentIntent: CreatePaymentIntentResponse | null;
   selectedCar: Car | null;
   pickupLocation: string;
   dropoffLocation: string;
@@ -47,7 +39,6 @@ type BookingConfirmationProps = {
 
 export default function BookingConfirmation({
   booking,
-  paymentIntent,
   selectedCar,
   pickupLocation,
   dropoffLocation,
@@ -71,8 +62,14 @@ export default function BookingConfirmation({
     alert("Booking ID copied!");
   };
 
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+
   const handlePaymentSuccess = () => {
     setIsPaid(true);
+  };
+
+  const handlePaymentError = (message: string) => {
+    setPaymentError(message);
   };
 
   return (
@@ -172,7 +169,7 @@ export default function BookingConfirmation({
 
       {/* Payment Integration Section */}
       <div className="order-3 lg:col-start-1 lg:row-start-2 space-y-6 mt-8 lg:mt-0">
-        {booking.paymentMethod === "stripe" && !isPaid && (
+        {booking.paymentMethod === "mobipaid" && !isPaid && (
           <div className="rounded-2xl border-2 border-indigo-600 bg-white p-6 shadow-xl shadow-indigo-100 animate-in zoom-in-95 duration-300">
             <div className="flex items-center gap-3 mb-6">
               <div className="p-2 bg-indigo-600 rounded-lg text-white">
@@ -180,7 +177,7 @@ export default function BookingConfirmation({
               </div>
               <div>
                 <h3 className="text-lg font-bold text-slate-900">
-                  Secure Payment
+                  Secure Payment via MobiPaid
                 </h3>
                 <p className="text-xs text-slate-500 font-bold uppercase tracking-tight">
                   Finalize your reservation
@@ -188,34 +185,12 @@ export default function BookingConfirmation({
               </div>
             </div>
 
-            {paymentIntent?.clientSecret ? (
-              <Elements
-                stripe={stripePromise}
-                options={{
-                  clientSecret: paymentIntent.clientSecret,
-                  appearance: {
-                    theme: "stripe",
-                    variables: {
-                      colorPrimary: "#4f46e5",
-                      borderRadius: "12px",
-                    },
-                  },
-                }}
-              >
-                <StripePaymentForm
-                  onSuccess={handlePaymentSuccess}
-                  totalAmount={totalAmount}
-                  bookingId={booking._id}
-                />
-              </Elements>
-            ) : (
-              <div className="flex flex-col items-center py-10 text-slate-400 animate-pulse">
-                <div className="h-8 w-8 rounded-full border-2 border-t-indigo-600 border-slate-200 animate-spin mb-4" />
-                <p className="text-sm font-medium">
-                  Initializing secure channel...
-                </p>
-              </div>
-            )}
+            <MobiPaidPaymentForm
+              onSuccess={handlePaymentSuccess}
+              onError={handlePaymentError}
+              totalAmount={totalAmount}
+              bookingId={booking._id}
+            />
           </div>
         )}
 
