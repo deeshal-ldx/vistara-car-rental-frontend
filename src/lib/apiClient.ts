@@ -4,7 +4,7 @@ import axios, { type InternalAxiosRequestConfig } from "axios";
 //   process.env.NEXT_PUBLIC_API_BASE_URL || "https://vistara-car-rental-backend-production.up.railway.app/api/v1";
 
 const baseURL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.vistaracarrentalmauritius.com/api/v1";
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://app.vistaracarrentalmauritius.com/api/v1";
 
 
 
