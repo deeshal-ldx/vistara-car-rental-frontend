@@ -36,7 +36,7 @@ export type RecordPaymentPayload = {
   amount: number;
   paymentMethod: TransactionPaymentMethod;
   transactionId?: string;
-  proofImage?: string;
+  proofImage?: string,
 };
 
 export const createMobiPaidPayment = async (
