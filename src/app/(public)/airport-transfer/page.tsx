@@ -25,10 +25,7 @@ import DriverDetails from "@/components/Bookings/DriverDetails";
 import BookingConfirmation from "@/components/Bookings/BookingConfirmation";
 import AirportTransferForm from "@/components/Bookings/AirportTransferForm";
 import SignUpModal from "@/components/Auth/SignUpModal";
-import {
-  ChevronLeft,
-  ArrowRight,
-} from "lucide-react";
+import { ChevronLeft, ArrowRight } from "lucide-react";
 import { useEffect } from "react";
 
 const TRANSFER_STEPS = [
@@ -39,14 +36,18 @@ const TRANSFER_STEPS = [
 export default function AirportTransferPage() {
   const [activeStep, setActiveStep] = useState<number>(1);
   const [selectedCar, setSelectedCar] = useState<Car | null>(null);
-  
+
   // Airport Transfer Specific States
-  const [transferType, setTransferType] = useState<"one_way" | "two_way">("one_way");
+  const [transferType, setTransferType] = useState<"one_way" | "two_way">(
+    "one_way",
+  );
   const [numberOfTravelers, setNumberOfTravelers] = useState(1);
   const [customerName, setCustomerName] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
-  const [pickupLocation, setPickupLocation] = useState("International Airport SSR");
+  const [pickupLocation, setPickupLocation] = useState(
+    "International Airport SSR",
+  );
   const [dropoffLocation, setDropoffLocation] = useState("");
   const [startDate, setStartDate] = useState("");
   const [flightNumber, setFlightNumber] = useState("");
@@ -56,7 +57,8 @@ export default function AirportTransferPage() {
   const [additionalInfo, setAdditionalInfo] = useState("");
 
   const [booking, setBooking] = useState<BookingDetails | null>(null);
-  const [paymentIntent, setPaymentIntent] = useState<CreateMobiPaidPaymentResponse | null>(null);
+  const [paymentIntent, setPaymentIntent] =
+    useState<CreateMobiPaidPaymentResponse | null>(null);
   const [bookingError, setBookingError] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [showSignUpModal, setShowSignUpModal] = useState(false);
@@ -85,7 +87,15 @@ export default function AirportTransferPage() {
 
   // Handlers
   const handleBookingFromForm = async () => {
-    if (!customerName || !customerEmail || !customerPhone || !pickupLocation || !dropoffLocation || !startDate || !pickupTime) {
+    if (
+      !customerName ||
+      !customerEmail ||
+      !customerPhone ||
+      !pickupLocation ||
+      !dropoffLocation ||
+      !startDate ||
+      !pickupTime
+    ) {
       setBookingError("Please fill in all required transfer details.");
       return;
     }
@@ -95,7 +105,9 @@ export default function AirportTransferPage() {
     }
 
     if (!cars || cars.length === 0) {
-      setBookingError("No vehicles available for airport transfer at the moment.");
+      setBookingError(
+        "No vehicles available for airport transfer at the moment.",
+      );
       return;
     }
 
@@ -110,17 +122,29 @@ export default function AirportTransferPage() {
     const car = cars[0];
     setSelectedCar(car);
 
-    const driverDetails = {
-      name: user.name || customerName,
+    const driverName = user.name || customerName;
+    const nameParts = driverName.trim().split(" ");
+    const driverDetails: any = {
+      firstName: nameParts[0] || "",
+      lastName: nameParts.slice(1).join(" ") || "",
+      name: driverName,
       licenseNumber: "N/A",
       phone: customerPhone,
+      email: customerEmail,
+      ageGroup: "18-29" as const,
       age: 25,
+      country: "Mauritius",
     };
 
     const payload: CreateBookingPayload = {
       carId: car._id,
       startDate: `${startDate}T${pickupTime}:00`,
-      endDate: transferType === "two_way" ? (returnDate ? `${returnDate}T${returnTime}:00` : `${startDate}T${pickupTime}:00`) : `${startDate}T${pickupTime}:00`,
+      endDate:
+        transferType === "two_way"
+          ? returnDate
+            ? `${returnDate}T${returnTime}:00`
+            : `${startDate}T${pickupTime}:00`
+          : `${startDate}T${pickupTime}:00`,
       paymentMethod: "mobipaid",
       driverDetails,
       pickupLocation,
@@ -144,15 +168,17 @@ export default function AirportTransferPage() {
     try {
       const createdBooking = await bookingMutation.mutateAsync(payload);
       setBooking(createdBooking);
-      
+
       const intent = await paymentIntentMutation.mutateAsync({
         bookingId: createdBooking._id,
       });
       setPaymentIntent(intent);
-      
+
       setActiveStep(2);
     } catch (err: any) {
-      setBookingError(err.response?.data?.message || "Could not create booking. Try again.");
+      setBookingError(
+        err.response?.data?.message || "Could not create booking. Try again.",
+      );
     } finally {
       setIsCreating(false);
     }
@@ -193,7 +219,11 @@ export default function AirportTransferPage() {
         <div className="flex flex-col gap-6">
           <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl shadow-slate-200/50">
             <div className="border-b border-slate-100 bg-slate-50/50 px-8 py-4">
-              <BookingTabs activeStep={activeStep} onChangeStep={setActiveStep} steps={TRANSFER_STEPS} />
+              <BookingTabs
+                activeStep={activeStep}
+                onChangeStep={setActiveStep}
+                steps={TRANSFER_STEPS}
+              />
             </div>
 
             <div className="p-8">
@@ -227,31 +257,35 @@ export default function AirportTransferPage() {
                     additionalInfo={additionalInfo}
                     setAdditionalInfo={setAdditionalInfo}
                   />
-                  
+
                   {bookingError && (
                     <div className="bg-red-50 border border-red-100 p-4 rounded-2xl flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
-                        <div className="h-8 w-8 rounded-full bg-white flex items-center justify-center text-red-500 shadow-sm">!</div>
-                        <p className="text-red-600 text-sm font-bold">{bookingError}</p>
+                      <div className="h-8 w-8 rounded-full bg-white flex items-center justify-center text-red-500 shadow-sm">
+                        !
+                      </div>
+                      <p className="text-red-600 text-sm font-bold">
+                        {bookingError}
+                      </p>
                     </div>
                   )}
 
                   <div className="flex justify-center pt-8">
                     <button
-                        onClick={handleBookingFromForm}
-                        disabled={isCreating || !cars}
-                        className="group relative inline-flex items-center gap-3 bg-[#1a3626] text-white px-12 py-5 rounded-2xl font-black text-sm tracking-widest hover:bg-[#1a3626] transition-all  active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                      onClick={handleBookingFromForm}
+                      disabled={isCreating || !cars}
+                      className="group relative inline-flex items-center gap-3 bg-[#1a3626] text-white px-12 py-5 rounded-2xl font-black text-sm tracking-widest hover:bg-[#1a3626] transition-all  active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                        {isCreating ? (
-                            <>
-                                <div className="h-4 w-4 border-2 border-white border-t-transparent animate-spin rounded-full" />
-                                PROCURING YOUR RIDE...
-                            </>
-                        ) : (
-                            <>
-                                BOOK & PROCEED TO PAYMENT
-                                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                            </>
-                        )}
+                      {isCreating ? (
+                        <>
+                          <div className="h-4 w-4 border-2 border-white border-t-transparent animate-spin rounded-full" />
+                          PROCURING YOUR RIDE...
+                        </>
+                      ) : (
+                        <>
+                          BOOK & PROCEED TO PAYMENT
+                          <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                        </>
+                      )}
                     </button>
                   </div>
                 </div>
@@ -282,10 +316,10 @@ export default function AirportTransferPage() {
         </div>
       </div>
 
-      <SignUpModal 
-        isOpen={showSignUpModal} 
-        onClose={() => setShowSignUpModal(false)} 
-        onSuccess={handleSignUpSuccess} 
+      <SignUpModal
+        isOpen={showSignUpModal}
+        onClose={() => setShowSignUpModal(false)}
+        onSuccess={handleSignUpSuccess}
       />
     </div>
   );

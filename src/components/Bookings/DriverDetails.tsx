@@ -130,6 +130,14 @@ export default function DriverDetails({
     text: string;
   } | null>(null);
   const [guestPassword, setGuestPassword] = useState("");
+  const [errors, setErrors] = useState<{
+    driverFirstName?: string;
+    driverLastName?: string;
+    driverEmail?: string;
+    driverPhone?: string;
+    driverLicense?: string;
+    guestPassword?: string;
+  }>({});
 
   // Keep auth effect logic
   useEffect(() => {
@@ -183,13 +191,29 @@ export default function DriverDetails({
     setIsApplying(false);
   };
 
+  const validateForm = () => {
+    const newErrors: typeof errors = {};
+    if (!driverFirstName.trim()) newErrors.driverFirstName = "First name is required";
+    if (!driverLastName.trim()) newErrors.driverLastName = "Last name is required";
+    if (!driverEmail.trim()) {
+      newErrors.driverEmail = "Email is required";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(driverEmail)) {
+      newErrors.driverEmail = "Invalid email format";
+    }
+    if (!driverPhone.trim()) {
+      newErrors.driverPhone = "Phone number is required";
+    } else if (!/^[\d\s\+\-\(\)]{7,}$/.test(driverPhone.trim())) {
+      newErrors.driverPhone = "Invalid phone number";
+    }
+    if (!authUser && !guestPassword) newErrors.guestPassword = "Password is required";
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleFinalize = async () => {
+    if (!validateForm()) return;
     // If not logged in, upsert the user first
     if (!authUser) {
-      if (!guestPassword) {
-        alert("Please set a password for your account.");
-        return;
-      }
       try {
         await upsertMutation.mutateAsync({
           name: `${driverFirstName} ${driverLastName}`.trim(),
@@ -306,54 +330,86 @@ export default function DriverDetails({
                   <option>Mrs.</option>
                 </select>
               </div>
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700">
-                  First Name
-                </label>
-                <input
-                  type="text"
-                  value={driverFirstName}
-                  onChange={(e) => setDriverFirstName(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-sm outline-none focus:border-indigo-500"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700">
-                  Last Name
-                </label>
-                <input
-                  type="text"
-                  value={driverLastName}
-                  onChange={(e) => setDriverLastName(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-sm outline-none focus:border-indigo-500"
-                />
-              </div>
+               <div className="space-y-1.5">
+                 <label className="text-xs font-bold text-slate-700">
+                   First Name
+                 </label>
+                 <input
+                   type="text"
+                   value={driverFirstName}
+                   onChange={(e) => {
+                     setDriverFirstName(e.target.value);
+                     setErrors((prev) => ({ ...prev, driverFirstName: undefined }));
+                   }}
+                   className={`w-full rounded-xl border p-2.5 text-sm outline-none focus:border-indigo-500 ${
+                     errors.driverFirstName ? "border-red-300 bg-red-50" : "border-slate-200 bg-slate-50"
+                   }`}
+                 />
+                 {errors.driverFirstName && (
+                   <p className="text-[10px] font-bold text-red-500">{errors.driverFirstName}</p>
+                 )}
+               </div>
+               <div className="space-y-1.5">
+                 <label className="text-xs font-bold text-slate-700">
+                   Last Name
+                 </label>
+                 <input
+                   type="text"
+                   value={driverLastName}
+                   onChange={(e) => {
+                     setDriverLastName(e.target.value);
+                     setErrors((prev) => ({ ...prev, driverLastName: undefined }));
+                   }}
+                   className={`w-full rounded-xl border p-2.5 text-sm outline-none focus:border-indigo-500 ${
+                     errors.driverLastName ? "border-red-300 bg-red-50" : "border-slate-200 bg-slate-50"
+                   }`}
+                 />
+                 {errors.driverLastName && (
+                   <p className="text-[10px] font-bold text-red-500">{errors.driverLastName}</p>
+                 )}
+               </div>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2">
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 flex items-center gap-2">
-                  <Mail className="w-3 h-3" /> Email
-                </label>
-                <input
-                  type="email"
-                  value={driverEmail}
-                  onChange={(e) => setDriverEmail(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-sm outline-none focus:border-indigo-500"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 flex items-center gap-2">
-                  <Phone className="w-3 h-3" /> Phone
-                </label>
-                <input
-                  type="tel"
-                  value={driverPhone}
-                  onChange={(e) => setDriverPhone(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-sm outline-none focus:border-indigo-500"
-                />
-              </div>
-            </div>
+             <div className="grid gap-4 md:grid-cols-2">
+               <div className="space-y-1.5">
+                 <label className="text-xs font-bold text-slate-700 flex items-center gap-2">
+                   <Mail className="w-3 h-3" /> Email *
+                 </label>
+                 <input
+                   type="email"
+                   value={driverEmail}
+                   onChange={(e) => {
+                     setDriverEmail(e.target.value);
+                     setErrors((prev) => ({ ...prev, driverEmail: undefined }));
+                   }}
+                   className={`w-full rounded-xl border p-2.5 text-sm outline-none focus:border-indigo-500 ${
+                     errors.driverEmail ? "border-red-300 bg-red-50" : "border-slate-200 bg-slate-50"
+                   }`}
+                 />
+                 {errors.driverEmail && (
+                   <p className="text-[10px] font-bold text-red-500">{errors.driverEmail}</p>
+                 )}
+               </div>
+               <div className="space-y-1.5">
+                 <label className="text-xs font-bold text-slate-700 flex items-center gap-2">
+                   <Phone className="w-3 h-3" /> Phone *
+                 </label>
+                 <input
+                   type="tel"
+                   value={driverPhone}
+                   onChange={(e) => {
+                     setDriverPhone(e.target.value);
+                     setErrors((prev) => ({ ...prev, driverPhone: undefined }));
+                   }}
+                   className={`w-full rounded-xl border p-2.5 text-sm outline-none focus:border-indigo-500 ${
+                     errors.driverPhone ? "border-red-300 bg-red-50" : "border-slate-200 bg-slate-50"
+                   }`}
+                 />
+                 {errors.driverPhone && (
+                   <p className="text-[10px] font-bold text-red-500">{errors.driverPhone}</p>
+                 )}
+               </div>
+             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-3">
@@ -386,31 +442,39 @@ export default function DriverDetails({
               </div> */}
             </div>
 
-            <div className="space-y-1.5 pt-2">
-              <label className="text-xs font-bold text-slate-700">
-                Driver's License Number
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. ABC12345678"
-                value={driverLicense}
-                onChange={(e) => setDriverLicense(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-sm outline-none focus:border-indigo-500"
-              />
-            </div>
+             <div className="space-y-1.5 pt-2">
+               <label className="text-xs font-bold text-slate-700">
+                 Driver's License Number
+               </label>
+               <input
+                 type="text"
+                 placeholder="e.g. ABC12345678"
+                 value={driverLicense}
+                 onChange={(e) => setDriverLicense(e.target.value)}
+                 className="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-sm outline-none focus:border-indigo-500"
+               />
+             </div>
 
             {!authUser && (
               <div className="space-y-1.5 pt-2">
                 <label className="text-xs font-bold text-indigo-600 flex items-center gap-2">
                   <Lock className="w-3 h-3" /> Create Account Password
                 </label>
-                <input
-                  type="password"
-                  placeholder="Set a password for your new account"
-                  value={guestPassword}
-                  onChange={(e) => setGuestPassword(e.target.value)}
-                  className="w-full rounded-xl border border-indigo-100 bg-indigo-50/30 p-2.5 text-sm outline-none focus:border-indigo-500"
-                />
+               <input
+                 type="password"
+                 placeholder="Set a password for your new account"
+                 value={guestPassword}
+                 onChange={(e) => {
+                   setGuestPassword(e.target.value);
+                   setErrors((prev) => ({ ...prev, guestPassword: undefined }));
+                 }}
+                 className={`w-full rounded-xl p-2.5 text-sm outline-none focus:border-indigo-500 ${
+                   errors.guestPassword ? "border border-red-300 bg-red-50" : "border border-indigo-100 bg-indigo-50/30"
+                 }`}
+               />
+               {errors.guestPassword && (
+                 <p className="text-[10px] font-bold text-red-500">{errors.guestPassword}</p>
+               )}
                 <p className="text-[10px] text-slate-500">
                   We'll create an account for you so you can manage your
                   bookings later.

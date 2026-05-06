@@ -24,10 +24,15 @@ export default function BookingForm({ initialData, onSubmit, loading }: BookingF
     endDate: initialData?.endDate ? new Date(initialData.endDate).toISOString().split('T')[0] : "",
     paymentMethod: initialData?.paymentMethod || "manual",
     driverDetails: initialData?.driverDetails || {
+      firstName: "",
+      lastName: "",
       name: "",
       licenseNumber: "",
       phone: "",
+      email: "",
       age: 25,
+      ageGroup: "30-69",
+      country: "Mauritius",
     },
     pickupLocation: initialData?.pickupLocation || "",
     dropoffLocation: initialData?.dropoffLocation || "",
@@ -230,56 +235,79 @@ export default function BookingForm({ initialData, onSubmit, loading }: BookingF
                 <User className="w-4 h-4 text-indigo-400" />
                 <span className="text-[10px] font-black text-white uppercase tracking-widest">Driver Information</span>
              </div>
-             <CardContent className="p-6 space-y-4">
-                <div className="space-y-1.5">
-                   <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">Full Name</label>
-                   <Input 
-                     name="driverDetails.name" 
-                     value={formData.driverDetails.name} 
-                     onChange={handleChange} 
-                     placeholder="John Doe" 
-                     required 
-                     className="rounded-xl border-slate-100 bg-slate-50 h-11" 
-                   />
-                </div>
-                
-                <div className="grid grid-cols-2 gap-4">
-                   <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">Phone Number</label>
-                      <Input 
-                        name="driverDetails.phone" 
-                        value={formData.driverDetails.phone} 
-                        onChange={handleChange} 
-                        placeholder="+230 5..." 
-                        required 
-                        className="rounded-xl border-slate-100 bg-slate-50 h-11" 
-                      />
-                   </div>
-                   <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">Age</label>
-                      <Input 
-                        type="number" 
-                        name="driverDetails.age" 
-                        value={formData.driverDetails.age} 
-                        onChange={handleChange} 
-                        placeholder="25" 
-                        required 
-                        className="rounded-xl border-slate-100 bg-slate-50 h-11" 
-                      />
-                   </div>
-                </div>
+              <CardContent className="p-6 space-y-4">
+                 <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                       <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">First Name</label>
+                       <Input 
+                         name="driverDetails.firstName" 
+                         value={(formData.driverDetails as any).firstName || ''} 
+                         onChange={handleChange} 
+                         placeholder="John" 
+                         required 
+                         className="rounded-xl border-slate-100 bg-slate-50 h-11" 
+                       />
+                    </div>
+                    <div className="space-y-1.5">
+                       <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">Last Name</label>
+                       <Input 
+                         name="driverDetails.lastName" 
+                         value={(formData.driverDetails as any).lastName || ''} 
+                         onChange={handleChange} 
+                         placeholder="Doe" 
+                         required 
+                         className="rounded-xl border-slate-100 bg-slate-50 h-11" 
+                       />
+                    </div>
+                 </div>
 
-                <div className="space-y-1.5">
-                   <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">Driver's License Number</label>
-                   <Input 
-                     name="driverDetails.licenseNumber" 
-                     value={formData.driverDetails.licenseNumber} 
-                     onChange={handleChange} 
-                     placeholder="ABC123456" 
-                     required 
-                     className="rounded-xl border-slate-100 bg-slate-50 h-11" 
-                   />
-                </div>
+                 <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                       <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">Phone Number</label>
+                       <Input 
+                         name="driverDetails.phone" 
+                         value={formData.driverDetails.phone} 
+                         onChange={handleChange} 
+                         placeholder="+230 5..." 
+                         required 
+                         className="rounded-xl border-slate-100 bg-slate-50 h-11" 
+                       />
+                    </div>
+                    <div className="space-y-1.5">
+                       <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">Age</label>
+                       <Input 
+                         type="number" 
+                         name="driverDetails.age" 
+                         value={formData.driverDetails.age} 
+                         onChange={handleChange} 
+                         placeholder="25" 
+                         required 
+                         className="rounded-xl border-slate-100 bg-slate-50 h-11" 
+                       />
+                    </div>
+                 </div>
+
+                 <div className="space-y-1.5">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">Email</label>
+                    <Input 
+                      name="driverDetails.email" 
+                      value={(formData.driverDetails as any).email || ''} 
+                      onChange={handleChange} 
+                      placeholder="john@example.com" 
+                      className="rounded-xl border-slate-100 bg-slate-50 h-11" 
+                    />
+                 </div>
+
+                 <div className="space-y-1.5">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-tight">Driver's License Number</label>
+                    <Input 
+                      name="driverDetails.licenseNumber" 
+                      value={formData.driverDetails.licenseNumber} 
+                      onChange={handleChange} 
+                      placeholder="ABC123456" 
+                      className="rounded-xl border-slate-100 bg-slate-50 h-11" 
+                    />
+                 </div>
 
                 <div className="p-4 bg-amber-50 rounded-2xl border border-amber-100 flex gap-3">
                    <Info className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />

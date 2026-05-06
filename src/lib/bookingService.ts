@@ -9,10 +9,15 @@ export type BookingStatus =
 export type PaymentStatus = "pending" | "paid" | "failed";
 
 export type BookingDriverDetails = {
-  name: string;
-  licenseNumber: string;
+  name?: string;
+  firstName: string;
+  lastName: string;
+  licenseNumber?: string;
   phone: string;
-  age: number;
+  email?: string;
+  age?: number;
+  ageGroup?: "18-29" | "30-69" | "70+";
+  country?: string;
 };
 
 export type CreateBookingPayload = {
@@ -168,8 +173,8 @@ export type BookingListResponse = {
 };
 
 export const createBooking = async (payload: CreateBookingPayload) => {
-  const res = await apiClient.post<BookingDetails>("/bookings", payload);
-  return res.data;
+  const res = await apiClient.post<{ success: boolean; data: BookingDetails }>("/bookings", payload);
+  return res.data.data || res.data;
 };
 
 export const fetchBookings = async (

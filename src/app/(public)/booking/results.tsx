@@ -135,7 +135,9 @@ export default function BookingResultsContent() {
     "18-29" | "30-69" | "70+"
   >("30-69");
   const [driverCountry, setDriverCountry] = useState("");
-  const [paymentMode, setPaymentMode] = useState<"mobipaid" | "cash">("mobipaid");
+  const [paymentMode, setPaymentMode] = useState<"mobipaid" | "cash">(
+    "mobipaid",
+  );
   const [bookingError, setBookingError] = useState<string | null>(null);
 
   const extrasQuery = useQuery<ExtraService[]>({
@@ -231,7 +233,6 @@ export default function BookingResultsContent() {
 
   const handleRemovePromo = () => setAppliedPromo(null);
 
-  
   const getBackAction = () => {
     switch (activeStep) {
       case 2:
@@ -265,11 +266,16 @@ export default function BookingResultsContent() {
     setBookingError(null);
     const age =
       driverAgeGroup === "18-29" ? 24 : driverAgeGroup === "30-69" ? 45 : 70;
-    const driverDetails = {
+    const driverDetails: any = {
+      firstName: driverFirstName,
+      lastName: driverLastName,
       name: `${driverFirstName} ${driverLastName}`.trim() || "Guest driver",
       licenseNumber: driverLicense || "N/A",
       phone: driverPhone,
+      email: driverEmail,
+      ageGroup: driverAgeGroup,
       age,
+      country: driverCountry,
     };
     const extrasPayload = Object.entries(selectedExtras)
       .filter(([, q]) => q > 0)
@@ -309,11 +315,11 @@ export default function BookingResultsContent() {
         setPaymentIntent(null);
       }
       setActiveStep(4);
-    } catch (err: unknown) {
+    } catch (err: any) {
       const msg =
-        err instanceof Error
-          ? err.message
-          : "Could not create booking. Try again.";
+        err?.response?.data?.message ||
+        err?.message ||
+        "Could not create booking. Try again.";
       setBookingError(msg);
     }
   };
