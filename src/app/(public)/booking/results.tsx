@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { differenceInCalendarDays } from "date-fns";
-import { Car, fetchCars } from "@/lib/carService";
+import { Car, fetchCarById, fetchCars } from "@/lib/carService";
 import {
   BookingDetails,
   createBooking,
@@ -48,6 +48,7 @@ export default function BookingResultsContent() {
   const endDateParam =
     searchParams.get("endDate") ||
     (returnDate && returnTime ? `${returnDate}T${returnTime}:00` : "");
+  const carIdParam = searchParams.get("carId");
 
   const [minPrice, setMinPrice] = useState<number | undefined>(500);
   const [maxPrice, setMaxPrice] = useState<number | undefined>(10000);
@@ -97,6 +98,12 @@ export default function BookingResultsContent() {
       }),
   });
 
+  const directCarQuery = useQuery<Car>({
+    queryKey: ["car", carIdParam],
+    queryFn: () => fetchCarById(carIdParam!),
+    enabled: Boolean(carIdParam),
+  });
+
   const [activeStep, setActiveStep] = useState<1 | 2 | 3 | 4>(1);
   const [selectedCar, setSelectedCar] = useState<any | null>(null);
   const [selectedExtras, setSelectedExtras] = useState<Record<string, number>>(
@@ -112,17 +119,27 @@ export default function BookingResultsContent() {
   const [paymentIntent, setPaymentIntent] =
     useState<CreateMobiPaidPaymentResponse | null>(null);
 
-  // --- Handle direct car selection ---
+  // Load car from URL even when date filters exclude it from the list
   useEffect(() => {
-    const carId = searchParams.get("carId");
-    if (carId && cars && cars.length > 0 && !selectedCar && activeStep === 1) {
-      const car = cars.find((c) => c._id === carId);
-      if (car) {
-        setSelectedCar(car);
-        setActiveStep(2);
-      }
+    if (!carIdParam || selectedCar) return;
+
+    const carFromList = cars?.find((c) => c._id === carIdParam);
+    const car = carFromList || directCarQuery.data;
+    if (!car) return;
+
+    setSelectedCar(car);
+    if (activeStep === 1) {
+      setActiveStep(2);
     }
-  }, [cars, searchParams, selectedCar, activeStep]);
+  }, [carIdParam, cars, directCarQuery.data, selectedCar, activeStep]);
+
+  const carUnavailableForDates = Boolean(
+    carIdParam &&
+      selectedCar &&
+      cars &&
+      !carsLoading &&
+      !cars.some((c) => c._id === carIdParam),
+  );
 
   // Driver States
   const [driverTitle, setDriverTitle] = useState<"Mr." | "Ms." | "Mrs.">("Mr.");
@@ -261,8 +278,36 @@ export default function BookingResultsContent() {
   };
   const handleBackToVehicles = () => setActiveStep(1);
   const handleContinueToDriverDetails = () => setActiveStep(3);
+
+  const handleChangeStep = (step: number) => {
+    if (step > 1 && !selectedCar) {
+      setBookingError(
+        directCarQuery.isLoading
+          ? "Loading vehicle details…"
+          : "Please select a vehicle before continuing.",
+      );
+      return;
+    }
+    if (step === 4 && !booking) return;
+    setBookingError(null);
+    setActiveStep(step as 1 | 2 | 3 | 4);
+  };
+
   const handleCreateBookingAndContinue = async () => {
-    if (!selectedCar || !startDateParam || !endDateParam) return;
+    if (!selectedCar) {
+      setBookingError("Vehicle data is missing. Go back and select a car.");
+      return;
+    }
+    if (!startDateParam || !endDateParam) {
+      setBookingError("Pickup and return dates are required.");
+      return;
+    }
+    if (carUnavailableForDates) {
+      setBookingError(
+        "This vehicle is not available for the selected dates. Choose different dates or another car.",
+      );
+      return;
+    }
     setBookingError(null);
     const age =
       driverAgeGroup === "18-29" ? 24 : driverAgeGroup === "30-69" ? 45 : 70;
@@ -382,7 +427,7 @@ export default function BookingResultsContent() {
             <div className="border-b border-slate-100 bg-slate-50/50 px-4 md:px-8 py-4">
               <BookingTabs
                 activeStep={activeStep}
-                onChangeStep={setActiveStep}
+                onChangeStep={handleChangeStep}
               />
             </div>
 
@@ -459,6 +504,13 @@ export default function BookingResultsContent() {
                   onBack={handleBackToVehicles}
                   onContinue={handleContinueToDriverDetails}
                 />
+              )}
+
+              {activeStep === 3 && carUnavailableForDates && (
+                <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">
+                  This vehicle is already booked for your selected dates. Change
+                  dates on the home page or pick another car from step 1.
+                </div>
               )}
 
               {activeStep === 3 && (
