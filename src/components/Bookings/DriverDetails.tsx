@@ -69,7 +69,8 @@ type DriverDetailsProps = {
   pickupDate: string;
   returnDate: string;
   onBack: () => void;
-  onContinue: () => void;
+  onContinue: () => void | Promise<void>;
+  isConfirmingBooking?: boolean;
 };
 
 export default function DriverDetails({
@@ -111,6 +112,7 @@ export default function DriverDetails({
   returnDate,
   onBack,
   onContinue,
+  isConfirmingBooking = false,
 }: DriverDetailsProps) {
   const [authUser, setAuthUser] = useState<{
     name: string;
@@ -227,8 +229,17 @@ export default function DriverDetails({
         return;
       }
     }
-    onContinue();
+    await onContinue();
   };
+
+  const isSubmitting = upsertMutation.isPending || isConfirmingBooking;
+  const confirmLabel = upsertMutation.isPending
+    ? "Setting up account..."
+    : isConfirmingBooking
+      ? paymentMode === "mobipaid"
+        ? "Creating booking & payment..."
+        : "Creating booking..."
+      : "Confirm Booking";
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_380px] items-start">
@@ -751,13 +762,15 @@ export default function DriverDetails({
         <div className="flex items-center justify-end pt-4">
           <button
             onClick={handleFinalize}
-            disabled={upsertMutation.isPending || !selectedCar}
-            className="flex items-center gap-2 rounded-xl bg-slate-900 px-8 py-3.5 text-sm font-bold text-white transition hover:bg-indigo-600 disabled:opacity-50"
+            disabled={isSubmitting || !selectedCar}
+            className="flex items-center gap-2 rounded-xl bg-slate-900 px-8 py-3.5 text-sm font-bold text-white transition hover:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {upsertMutation.isPending
-              ? "Setting up account..."
-              : "Confirm Booking"}
-            <ChevronRight className="w-4 h-4" />
+            {isSubmitting ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <ChevronRight className="w-4 h-4" />
+            )}
+            {confirmLabel}
           </button>
         </div>
       </aside>
