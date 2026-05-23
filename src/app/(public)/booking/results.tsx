@@ -231,6 +231,9 @@ export default function BookingResultsContent() {
     mutationFn: createMobiPaidPayment,
   });
 
+  const isConfirmingBooking =
+    bookingMutation.isPending || paymentIntentMutation.isPending;
+
   const { mutateAsync: applyPromo } = useMutation({
     mutationFn: (code: string) => applyPromoCode(code, subtotal),
   });
@@ -300,12 +303,6 @@ export default function BookingResultsContent() {
     }
     if (!startDateParam || !endDateParam) {
       setBookingError("Pickup and return dates are required.");
-      return;
-    }
-    if (carUnavailableForDates) {
-      setBookingError(
-        "This vehicle is not available for the selected dates. Choose different dates or another car.",
-      );
       return;
     }
     setBookingError(null);
@@ -508,8 +505,9 @@ export default function BookingResultsContent() {
 
               {activeStep === 3 && carUnavailableForDates && (
                 <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">
-                  This vehicle is already booked for your selected dates. Change
-                  dates on the home page or pick another car from step 1.
+                  This car may already be booked for your selected dates. You
+                  can still confirm below, or go back and choose different dates
+                  / another vehicle.
                 </div>
               )}
 
@@ -553,6 +551,7 @@ export default function BookingResultsContent() {
                   returnDate={returnDate}
                   onBack={() => setActiveStep(2)}
                   onContinue={handleCreateBookingAndContinue}
+                  isConfirmingBooking={isConfirmingBooking}
                 />
               )}
 
