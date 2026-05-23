@@ -212,6 +212,7 @@ export default function DriverDetails({
 
   const handleFinalize = async () => {
     if (!validateForm()) return;
+    if (!selectedCar) return;
     // If not logged in, upsert the user first
     if (!authUser) {
       try {
@@ -228,9 +229,6 @@ export default function DriverDetails({
     }
     onContinue();
   };
-
-  console.log("deliveryFee", deliveryFee);
-  console.log("dropoffFee", dropoffFee);
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_380px] items-start">
@@ -753,7 +751,7 @@ export default function DriverDetails({
         <div className="flex items-center justify-end pt-4">
           <button
             onClick={handleFinalize}
-            disabled={upsertMutation.isPending}
+            disabled={upsertMutation.isPending || !selectedCar}
             className="flex items-center gap-2 rounded-xl bg-slate-900 px-8 py-3.5 text-sm font-bold text-white transition hover:bg-indigo-600 disabled:opacity-50"
           >
             {upsertMutation.isPending
